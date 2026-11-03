@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head(${shop.name} + ' - Chuỗi Showroom FurniHome')}"></head>
+<body>
+    <div th:replace="~{layout/main :: navbar}"></div>
+    <div th:replace="~{layout/main :: alerts}"></div>
+
+    <div class="container main-content mt-4">
+        <!-- Showroom Header Banner -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+            <div class="row align-items-center g-4">
+                <div class="col-md-8">
+                    <div class="d-flex align-items-center gap-3">
+                        <img th:if="${shop.logoUrl != null and !shop.logoUrl.isEmpty()}" th:src="${shop.logoUrl}" class="rounded-4 border p-1 shadow-sm" style="width: 85px; height: 85px; object-fit: cover;" alt="Showroom Logo">
+                        <div th:if="${shop.logoUrl == null or shop.logoUrl.isEmpty()}" class="bg-amber-100 text-primary rounded-4 p-3 fs-1 d-flex align-items-center justify-content-center" style="width: 85px; height: 85px;">
+                            <i class="fa-solid fa-couch"></i>
+                        </div>
+                        <div>
+                            <span class="badge bg-warning text-dark mb-1"><i class="fa-solid fa-store me-1"></i>Hệ Thống Showroom Chuỗi FurniHome</span>
+                            <h2 class="fw-bold mb-1 text-stone-900" th:text="${shop.name}">FurniHome Showroom</h2>
+                            <p class="text-stone-600 mb-2 small" th:text="${shop.description}">Mô tả showroom</p>
+                            <div class="d-flex flex-wrap gap-3 text-stone-600 small">
+                                <span><i class="fa-solid fa-location-dot me-1 text-danger"></i><span th:text="${shop.address}">Địa chỉ</span></span>
+                                <span><i class="fa-solid fa-phone me-1 text-success"></i><a th:href="'tel:' + ${shop.contactPhone}" class="text-decoration-none fw-bold text-success" th:text="${shop.contactPhone}">SĐT</a></span>
+                                <span><i class="fa-solid fa-envelope me-1 text-primary"></i><span th:text="${shop.contactEmail}">Email</span></span>
+                                <span><i class="fa-solid fa-clock me-1 text-warning"></i>08:00 - 21:30 hàng ngày</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 bg-stone-50 rounded-4 border">
+                        <div class="small fw-bold text-stone-800 mb-2"><i class="fa-solid fa-sparkles text-warning me-1"></i>Đặc Quyền Tại Showroom:</div>
+                        <ul class="list-unstyled mb-0 small text-stone-600 d-flex flex-column gap-1">
+                            <li><i class="fa-solid fa-check text-success me-1"></i>Bãi đỗ ô tô miễn phí</li>
+                            <li><i class="fa-solid fa-check text-success me-1"></i>Trải nghiệm sản phẩm thực tế</li>
+                            <li><i class="fa-solid fa-check text-success me-1"></i>KTS tư vấn 3D miễn phí</li>
+                            <li><i class="fa-solid fa-check text-success me-1"></i>Hỗ trợ giao &amp; lắp trong 24H</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0 text-stone-900"><i class="fa-solid fa-boxes-stacked me-2 text-primary"></i>Sản Phẩm Trưng Bày &amp; Sẵn Hàng Tại Showroom (<span th:text="${totalItems}">0</span>)</h4>
+            <span class="text-muted small" th:text="'Trang ' + (${currentPage} + 1) + '/' + ${totalPages}">Trang 1/1</span>
+        </div>
+        
+        <div class="row g-4 mb-4">
+            <div class="col-6 col-md-4 col-lg-3" th:each="product : ${products}">
+                <div class="card card-product h-100 shadow-sm border-0 position-relative" style="cursor: pointer;" th:onclick="'window.location.href=\'/products/' + ${product.id} + '\''">
+                    <div class="product-img-wrapper position-relative">
+                        <span class="badge bg-warning text-dark position-absolute top-0 start-0 m-2 rounded-2 shadow-sm fw-bold" style="font-size: 0.65rem; z-index: 2;">CHÍNH HÃNG</span>
+                        <img th:src="${product.imageUrl}" class="product-img" alt="Product Image">
+                    </div>
+                    <div class="card-body d-flex flex-column p-3">
+                        <h6 class="card-title text-truncate fw-bold mb-1 text-stone-900" th:text="${product.name}" th:title="${product.name}">Tên Sản Phẩm</h6>
+                        <p class="text-primary fs-5 fw-bold mb-2" th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</p>
+                        <div class="mt-auto d-flex gap-2">
+                            <a th:href="@{/products/{id}(id=${product.id})}" class="btn btn-sm btn-outline-secondary w-50 rounded-pill">Chi tiết</a>
+                            <form action="/cart/add" method="post" class="w-50" onclick="event.stopPropagation();">
+                                <input type="hidden" name="productId" th:value="${product.id}">
+                                <button type="submit" class="btn btn-sm btn-primary w-100 rounded-pill" onclick="event.stopPropagation();"><i class="fa-solid fa-cart-plus me-1"></i>Mua</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shop Pagination -->
+        <div th:if="${totalPages > 1}" class="d-flex justify-content-center mt-4">
+            <nav>
+                <ul class="pagination pagination-sm rounded-pill shadow-sm">
+                    <li class="page-item" th:classappend="${currentPage == 0 ? 'disabled' : ''}">
+                        <a class="page-link" th:href="@{/shops/{id}(id=${shop.id}, page=${currentPage - 1})}">Trước</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                        th:if="${i >= currentPage - 2 and i <= currentPage + 2}"
+                        th:classappend="${currentPage == i ? 'active' : ''}">
+                        <a class="page-link" th:href="@{/shops/{id}(id=${shop.id}, page=${i})}" th:text="${i + 1}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${currentPage == totalPages - 1 ? 'disabled' : ''}">
+                        <a class="page-link" th:href="@{/shops/{id}(id=${shop.id}, page=${currentPage + 1})}">Sau</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+    <div th:replace="~{layout/main :: footer}"></div>
+</body>
+</html>

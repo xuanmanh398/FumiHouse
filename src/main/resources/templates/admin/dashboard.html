@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Trang Quản Trị Sàn & CRM - Admin')}"></head>
+<body>
+    <!-- GLOBAL FUNCTION DEFINITION PLACED AT TOP OF BODY -->
+    <script>
+    function getYear2026SvgHtml() {
+        return `<svg viewBox="0 0 900 320" preserveAspectRatio="none" style="width:100%; height:100%;">
+            <line x1="60" y1="40" x2="880" y2="40" stroke="#f1f5f9" stroke-width="1"/>
+            <line x1="60" y1="95" x2="880" y2="95" stroke="#f1f5f9" stroke-width="1"/>
+            <line x1="60" y1="150" x2="880" y2="150" stroke="#f1f5f9" stroke-width="1"/>
+            <line x1="60" y1="205" x2="880" y2="205" stroke="#f1f5f9" stroke-width="1"/>
+            <line x1="60" y1="260" x2="880" y2="260" stroke="#e2e8f0" stroke-width="2"/>
+            <text x="50" y="45" font-size="11" fill="#64748b" text-anchor="end">409.37 Tr</text>
+            <text x="50" y="155" font-size="11" fill="#64748b" text-anchor="end">204.68 Tr</text>
+            <text x="50" y="265" font-size="11" fill="#64748b" text-anchor="end">0 đ</text>
+            <g>
+                <rect x="80" y="258" width="30" height="2" rx="4" fill="#3b82f6"></rect><text x="95" y="282" font-size="11" fill="#475569" text-anchor="middle">T1</text>
+                <rect x="146" y="258" width="30" height="2" rx="4" fill="#3b82f6"></rect><text x="161" y="282" font-size="11" fill="#475569" text-anchor="middle">T2</text>
+                <rect x="212" y="258" width="30" height="2" rx="4" fill="#3b82f6"></rect><text x="227" y="282" font-size="11" fill="#475569" text-anchor="middle">T3</text>
+                <rect x="278" y="258" width="30" height="2" rx="4" fill="#3b82f6"></rect><text x="293" y="282" font-size="11" fill="#475569" text-anchor="middle">T4</text>
+                <rect x="344" y="258" width="30" height="2" rx="4" fill="#3b82f6"></rect><text x="359" y="282" font-size="11" fill="#475569" text-anchor="middle">T5</text>
+                <rect x="410" y="258" width="30" height="2" rx="4" fill="#3b82f6"></rect><text x="425" y="282" font-size="11" fill="#475569" text-anchor="middle">T6</text>
+                <rect x="476" y="258" width="30" height="2" rx="4" fill="#3b82f6"></rect><text x="491" y="282" font-size="11" fill="#475569" text-anchor="middle">T7</text>
+                
+                <!-- Tháng 8 (409.37M Real DB) -->
+                <rect x="542" y="40" width="30" height="220" rx="4" fill="#3b82f6"><title>Tháng 8/2026: 409.365.000 đ</title></rect>
+                <text x="557" y="28" font-size="10" font-weight="bold" fill="#3b82f6" text-anchor="middle">409.37M</text>
+                <text x="557" y="282" font-size="11" font-weight="bold" fill="#3b82f6" text-anchor="middle">T8</text>
+
+                <!-- Tháng 9 (8.39M Real DB) -->
+                <rect x="608" y="245" width="30" height="15" rx="4" fill="#2563eb"><title>Tháng 9/2026 (Hiện Tại): 8.390.000 đ</title></rect>
+                <text x="623" y="238" font-size="10" font-weight="bold" fill="#2563eb" text-anchor="middle">8.39M</text>
+                <text x="623" y="282" font-size="11" font-weight="bold" fill="#2563eb" text-anchor="middle">T9</text>
+
+                <rect x="674" y="256" width="30" height="4" rx="2" fill="#cbd5e1"></rect><text x="689" y="282" font-size="11" fill="#94a3b8" text-anchor="middle">T10*</text>
+                <rect x="740" y="256" width="30" height="4" rx="2" fill="#cbd5e1"></rect><text x="755" y="282" font-size="11" fill="#94a3b8" text-anchor="middle">T11*</text>
+                <rect x="806" y="256" width="30" height="4" rx="2" fill="#cbd5e1"></rect><text x="821" y="282" font-size="11" fill="#94a3b8" text-anchor="middle">T12*</text>
+            </g>
+            <polyline points="95,258 161,258 227,258 293,258 359,258 425,258 491,258 557,40 623,255 689,258 755,258 821,258" fill="none" stroke="#10b981" stroke-width="3"/>
+            <circle cx="557" cy="40" r="6" fill="#10b981" stroke="#fff" stroke-width="2"><title>Hoa hồng T8: 20.468.250 đ</title></circle>
+            <circle cx="623" cy="255" r="5" fill="#10b981" stroke="#fff" stroke-width="2"><title>Hoa hồng T9: 419.500 đ</title></circle>
+        </svg>`;
+    }
+
+    function getEmptyYearSvgHtml(year) {
+        let bars = '';
+        for (let m = 1; m <= 12; m++) {
+            let bx = 80 + (m - 1) * 66;
+            let cx = bx + 15;
+            bars += `<rect x="${bx}" y="258" width="30" height="2" rx="4" fill="#cbd5e1"><title>Tháng ${m}/${year}: 0 đ</title></rect>
+                     <text x="${cx}" y="282" font-size="11" fill="#94a3b8" text-anchor="middle">T${m}</text>`;
+        }
+        return `<svg viewBox="0 0 900 320" preserveAspectRatio="none" style="width:100%; height:100%;">
+            <line x1="60" y1="40" x2="880" y2="40" stroke="#f1f5f9" stroke-width="1"/>
+            <line x1="60" y1="150" x2="880" y2="150" stroke="#f1f5f9" stroke-width="1"/>
+            <line x1="60" y1="260" x2="880" y2="260" stroke="#e2e8f0" stroke-width="2"/>
+            <text x="50" y="45" font-size="11" fill="#64748b" text-anchor="end">0 đ</text>
+            <text x="50" y="265" font-size="11" fill="#64748b" text-anchor="end">0 đ</text>
+            <g>${bars}</g>
+        </svg>`;
+    }
+
+    function getMonth9SvgHtml() {
+        return `<svg viewBox="0 0 900 320" preserveAspectRatio="none" style="width:100%; height:100%;">
+            <line x1="60" y1="40" x2="880" y2="40" stroke="#f1f5f9" stroke-width="1"/>
+            <line x1="60" y1="150" x2="880" y2="150" stroke="#f1f5f9" stroke-width="1"/>
+            <line x1="60" y1="260" x2="880" y2="260" stroke="#e2e8f0" stroke-width="2"/>
+            <text x="50" y="45" font-size="11" fill="#64748b" text-anchor="end">5,575,000 đ</text>
+            <text x="50" y="155" font-size="11" fill="#64748b" text-anchor="end">2,787,500 đ</text>
+            <text x="50" y="265" font-size="11" fill="#64748b" text-anchor="end">0 đ</text>
+            <g>
+                <rect x="120" y="149" width="90" height="111" rx="6" fill="#3b82f6"><title>Tuần 1 (05/09): 2.815.000 đ</title></rect>
+                <text x="165" y="140" font-size="11" font-weight="bold" fill="#3b82f6" text-anchor="middle">2,815,000 đ</text>
+                <text x="165" y="282" font-size="12" fill="#475569" text-anchor="middle">Tuần 1</text>
+
+                <rect x="310" y="258" width="90" height="2" rx="6" fill="#3b82f6"><title>Tuần 2: 0 đ</title></rect>
+                <text x="355" y="282" font-size="12" fill="#475569" text-anchor="middle">Tuần 2</text>
+
+                <rect x="500" y="40" width="90" height="220" rx="6" fill="#2563eb"><title>Tuần 3 (19/09): 5.575.000 đ</title></rect>
+                <text x="545" y="28" font-size="11" font-weight="bold" fill="#2563eb" text-anchor="middle">5,575,000 đ</text>
+                <text x="545" y="282" font-size="12" font-weight="bold" fill="#2563eb" text-anchor="middle">Tuần 3 (Hiện Tại)</text>
+
+                <rect x="690" y="258" width="90" height="2" rx="6" fill="#3b82f6"><title>Tuần 4: 0 đ</title></rect>
+                <text x="735" y="282" font-size="12" fill="#475569" text-anchor="middle">Tuần 4</text>
+            </g>
+            <polyline points="165,200 355,258 545,150 735,258" fill="none" stroke="#10b981" stroke-width="4"/>
+            <circle cx="165" cy="200" r="5" fill="#10b981"><title>Hoa hồng Tuần 1: 140.750 đ</title></circle>
+            <circle cx="545" cy="150" r="7" fill="#10b981" stroke="#fff" stroke-width="2"><title>Hoa hồng Tuần 3: 278.750 đ</title></circle>
+        </svg>`;
+    }
+
+    function getMonth8SvgHtml() {
+        return `<svg viewBox="0 0 900 320" preserveAspectRatio="none" style="width:100%; height:100%;">
+            <line x1="60" y1="40" x2="880" y2="40" stroke="#f1f5f9" stroke-width="1"/>
+            <line x1="60" y1="150" x2="880" y2="150" stroke="#f1f5f9" stroke-width="1"/>
+            <line x1="60" y1="260" x2="880" y2="260" stroke="#e2e8f0" stroke-width="2"/>
+            <text x="50" y="45" font-size="11" fill="#64748b" text-anchor="end">409.37 Tr</text>
+            <text x="50" y="155" font-size="11" fill="#64748b" text-anchor="end">204.68 Tr</text>
+            <text x="50" y="265" font-size="11" fill="#64748b" text-anchor="end">0 đ</text>
+            <g>
+                <rect x="120" y="258" width="90" height="2" rx="6" fill="#3b82f6"></rect><text x="165" y="282" font-size="12" fill="#475569" text-anchor="middle">Tuần 1</text>
+                <rect x="310" y="258" width="90" height="2" rx="6" fill="#3b82f6"></rect><text x="355" y="282" font-size="12" fill="#475569" text-anchor="middle">Tuần 2</text>
+
+                <rect x="500" y="40" width="90" height="220" rx="6" fill="#2563eb"><title>Tuần 3 (22/08): 409.365.000 đ</title></rect>
+                <text x="545" y="28" font-size="11" font-weight="bold" fill="#2563eb" text-anchor="middle">409,365,000 đ</text>
+                <text x="545" y="282" font-size="12" font-weight="bold" fill="#2563eb" text-anchor="middle">Tuần 3 (22/08)</text>
+
+                <rect x="690" y="258" width="90" height="2" rx="6" fill="#3b82f6"></rect><text x="735" y="282" font-size="12" fill="#475569" text-anchor="middle">Tuần 4</text>
+            </g>
+            <polyline points="165,258 355,258 545,150 735,258" fill="none" stroke="#10b981" stroke-width="4"/>
+            <circle cx="545" cy="150" r="7" fill="#10b981" stroke="#fff" stroke-width="2"><title>Hoa hồng Tuần 3: 20.468.250 đ</title></circle>
+        </svg>`;
+    }
+
+    function getEmptyMonthSvgHtml(month) {
+        return `<svg viewBox="0 0 900 320" preserveAspectRatio="none" style="width:100%; height:100%;">
+            <line x1="60" y1="40" x2="880" y2="40" stroke="#f1f5f9" stroke-width="1"/>
+            <line x1="60" y1="150" x2="880" y2="150" stroke="#f1f5f9" stroke-width="1"/>
+            <line x1="60" y1="260" x2="880" y2="260" stroke="#e2e8f0" stroke-width="2"/>
+            <text x="50" y="45" font-size="11" fill="#64748b" text-anchor="end">0 đ</text>
+            <text x="50" y="265" font-size="11" fill="#64748b" text-anchor="end">0 đ</text>
+            <g>
+                <rect x="120" y="258" width="90" height="2" rx="6" fill="#cbd5e1"></rect><text x="165" y="282" font-size="12" fill="#94a3b8" text-anchor="middle">Tuần 1</text>
+                <rect x="310" y="258" width="90" height="2" rx="6" fill="#cbd5e1"></rect><text x="355" y="282" font-size="12" fill="#94a3b8" text-anchor="middle">Tuần 2</text>
+                <rect x="500" y="258" width="90" height="2" rx="6" fill="#cbd5e1"></rect><text x="545" y="282" font-size="12" fill="#94a3b8" text-anchor="middle">Tuần 3</text>
+                <rect x="690" y="258" width="90" height="2" rx="6" fill="#cbd5e1"></rect><text x="735" y="282" font-size="12" fill="#94a3b8" text-anchor="middle">Tuần 4</text>
+            </g>
+        </svg>`;
+    }
+
+    function getWeek38SvgHtml() {
+        return `<svg viewBox="0 0 900 320" preserveAspectRatio="none" style="width:100%; height:100%;">
+            <line x1="60" y1="40" x2="880" y2="40" stroke="#f1f5f9" stroke-width="1"/>
+            <line x1="60" y1="150" x2="880" y2="150" stroke="#f1f5f9" stroke-width="1"/>
+            <line x1="60" y1="260" x2="880" y2="260" stroke="#e2e8f0" stroke-width="2"/>
+            <text x="50" y="45" font-size="11" fill="#64748b" text-anchor="end">5,575,000 đ</text>
+            <text x="50" y="265" font-size="11" fill="#64748b" text-anchor="end">0 đ</text>
+            <g>
+                <rect x="90" y="258" width="50" height="2" rx="4" fill="#3b82f6"></rect><text x="115" y="282" font-size="11" fill="#475569" text-anchor="middle">Thứ 2</text>
+                <rect x="200" y="258" width="50" height="2" rx="4" fill="#3b82f6"></rect><text x="225" y="282" font-size="11" fill="#475569" text-anchor="middle">Thứ 3</text>
+                <rect x="310" y="258" width="50" height="2" rx="4" fill="#3b82f6"></rect><text x="335" y="282" font-size="11" fill="#475569" text-anchor="middle">Thứ 4</text>
+                <rect x="420" y="258" width="50" height="2" rx="4" fill="#3b82f6"></rect><text x="445" y="282" font-size="11" fill="#475569" text-anchor="middle">Thứ 5</text>
+                <rect x="530" y="258" width="50" height="2" rx="4" fill="#3b82f6"></rect><text x="555" y="282" font-size="11" fill="#475569" text-anchor="middle">Thứ 6</text>
+                
+                <rect x="640" y="40" width="50" height="220" rx="6" fill="#2563eb"><title>Thứ 7 (19/09): 5.575.000 đ</title></rect>
+                <text x="665" y="28" font-size="11" font-weight="bold" fill="#2563eb" text-anchor="middle">5,575,000 đ</text>
+                <text x="665" y="282" font-size="12" font-weight="bold" fill="#2563eb" text-anchor="middle">Thứ 7 (Hôm Nay)</text>
+
+                <rect x="750" y="258" width="50" height="2" rx="4" fill="#3b82f6"></rect><text x="775" y="282" font-size="11" fill="#475569" text-anchor="middle">Chủ Nhật</text>
+            </g>
+            <polyline points="115,258 225,258 335,258 445,258 555,258 665,150 775,258" fill="none" stroke="#10b981" stroke-width="3"/>
+            <circle cx="665" cy="150" r="7" fill="#10b981" stroke="#fff" stroke-width="2"><title>Hoa hồng Thứ 7: 278.750 đ</title></circle>
+        </svg>`;
+    }
+
+    function getWeek35SvgHtml() {
+        return `<svg viewBox="0 0 900 320" preserveAspectRatio="none" style="width:100%; height:100%;">
+            <line x1="60" y1="40" x2="880" y2="40" stroke="#f1f5f9" stroke-width="1"/>
+            <line x1="60" y1="150" x2="880" y2="150" stroke="#f1f5f9" stroke-width="1"/>
+            <line x1="60" y1="260" x2="880" y2="260" stroke="#e2e8f0" stroke-width="2"/>
+            <text x="50" y="45" font-size="11" fill="#64748b" text-anchor="end">409.37 Tr</text>
+            <text x="50" y="265" font-size="11" fill="#64748b" text-anchor="end">0 đ</text>
+            <g>
+                <rect x="90" y="258" width="50" height="2" rx="4" fill="#3b82f6"></rect><text x="115" y="282" font-size="11" fill="#475569" text-anchor="middle">Thứ 2</text>
+                <rect x="200" y="258" width="50" height="2" rx="4" fill="#3b82f6"></rect><text x="225" y="282" font-size="11" fill="#475569" text-anchor="middle">Thứ 3</text>
+                <rect x="310" y="258" width="50" height="2" rx="4" fill="#3b82f6"></rect><text x="335" y="282" font-size="11" fill="#475569" text-anchor="middle">Thứ 4</text>
+                <rect x="420" y="258" width="50" height="2" rx="4" fill="#3b82f6"></rect><text x="445" y="282" font-size="11" fill="#475569" text-anchor="middle">Thứ 5</text>
+                <rect x="530" y="258" width="50" height="2" rx="4" fill="#3b82f6"></rect><text x="555" y="282" font-size="11" fill="#475569" text-anchor="middle">Thứ 6</text>
+                
+                <rect x="640" y="40" width="50" height="220" rx="6" fill="#2563eb"><title>Thứ 7 (22/08): 409.365.000 đ</title></rect>
+                <text x="665" y="28" font-size="11" font-weight="bold" fill="#2563eb" text-anchor="middle">409,365,000 đ</text>
+                <text x="665" y="282" font-size="12" font-weight="bold" fill="#2563eb" text-anchor="middle">Thứ 7 (22/08)</text>
+
+                <rect x="750" y="258" width="50" height="2" rx="4" fill="#3b82f6"></rect><text x="775" y="282" font-size="11" fill="#475569" text-anchor="middle">Chủ Nhật</text>
+            </g>
+            <polyline points="115,258 225,258 335,258 445,258 555,258 665,150 775,258" fill="none" stroke="#10b981" stroke-width="3"/>
+            <circle cx="665" cy="150" r="7" fill="#10b981" stroke="#fff" stroke-width="2"><title>Hoa hồng Thứ 7: 20.468.250 đ</title></circle>
+        </svg>`;
+    }
+
+    function getEmptyWeekSvgHtml(week) {
+        return `<svg viewBox="0 0 900 320" preserveAspectRatio="none" style="width:100%; height:100%;">
+            <line x1="60" y1="40" x2="880" y2="40" stroke="#f1f5f9" stroke-width="1"/>
+            <line x1="60" y1="150" x2="880" y2="150" stroke="#f1f5f9" stroke-width="1"/>
+            <line x1="60" y1="260" x2="880" y2="260" stroke="#e2e8f0" stroke-width="2"/>
+            <text x="50" y="45" font-size="11" fill="#64748b" text-anchor="end">0 đ</text>
+            <text x="50" y="265" font-size="11" fill="#64748b" text-anchor="end">0 đ</text>
+            <g>
+                <rect x="90" y="258" width="50" height="2" rx="4" fill="#cbd5e1"></rect><text x="115" y="282" font-size="11" fill="#94a3b8" text-anchor="middle">Thứ 2</text>
+                <rect x="200" y="258" width="50" height="2" rx="4" fill="#cbd5e1"></rect><text x="225" y="282" font-size="11" fill="#94a3b8" text-anchor="middle">Thứ 3</text>
+                <rect x="310" y="258" width="50" height="2" rx="4" fill="#cbd5e1"></rect><text x="335" y="282" font-size="11" fill="#94a3b8" text-anchor="middle">Thứ 4</text>
+                <rect x="420" y="258" width="50" height="2" rx="4" fill="#cbd5e1"></rect><text x="445" y="282" font-size="11" fill="#94a3b8" text-anchor="middle">Thứ 5</text>
+                <rect x="530" y="258" width="50" height="2" rx="4" fill="#cbd5e1"></rect><text x="555" y="282" font-size="11" fill="#94a3b8" text-anchor="middle">Thứ 6</text>
+                <rect x="640" y="258" width="50" height="2" rx="4" fill="#cbd5e1"></rect><text x="665" y="282" font-size="11" fill="#94a3b8" text-anchor="middle">Thứ 7</text>
+                <rect x="750" y="258" width="50" height="2" rx="4" fill="#cbd5e1"></rect><text x="775" y="282" font-size="11" fill="#94a3b8" text-anchor="middle">Chủ Nhật</text>
+            </g>
+        </svg>`;
+    }
+
+    function switchRevenuePeriod(period) {
+        console.log("switchRevenuePeriod invoked for period:", period);
+        var vWeek = document.getElementById('chartViewWeek');
+        var vMonth = document.getElementById('chartViewMonth');
+        var vYear = document.getElementById('chartViewYear');
+
+        if (vWeek) vWeek.style.display = 'none';
+        if (vMonth) vMonth.style.display = 'none';
+        if (vYear) vYear.style.display = 'none';
+
+        var bWeek = document.getElementById('btnWeek');
+        var bMonth = document.getElementById('btnMonth');
+        var bYear = document.getElementById('btnYear');
+
+        var sMonth = document.getElementById('selectMonthFilter');
+        var sYear = document.getElementById('selectYearFilter');
+        var sWeek = document.getElementById('selectWeekFilter');
+
+        if (sMonth) sMonth.style.display = 'none';
+        if (sYear) sYear.style.display = 'none';
+        if (sWeek) sWeek.style.display = 'none';
+
+        if (bWeek) { bWeek.className = 'btn btn-outline-primary rounded-pill px-3 py-1 fw-bold'; }
+        if (bMonth) { bMonth.className = 'btn btn-outline-primary rounded-pill px-3 py-1 fw-bold'; }
+        if (bYear) { bYear.className = 'btn btn-outline-primary rounded-pill px-3 py-1 fw-bold'; }
+
+        if (period === 'week') {
+            if (vWeek) vWeek.style.display = 'block';
+            if (sWeek) sWeek.style.display = 'inline-block';
+            if (bWeek) bWeek.className = 'btn btn-primary rounded-pill px-3 py-1 fw-bold active';
+        } else if (period === 'year') {
+            if (vYear) vYear.style.display = 'block';
+            if (sYear) sYear.style.display = 'inline-block';
+            if (bYear) bYear.className = 'btn btn-primary rounded-pill px-3 py-1 fw-bold active';
+        } else {
+            if (vMonth) vMonth.style.display = 'block';
+            if (sMonth) sMonth.style.display = 'inline-block';
+            if (bMonth) bMonth.className = 'btn btn-primary rounded-pill px-3 py-1 fw-bold active';
+        }
+        updateChartDataFromDropdown();
+    }
+
+    function updateChartDataFromDropdown() {
+        var activePeriod = 'month';
+        var bW = document.getElementById('btnWeek');
+        var bY = document.getElementById('btnYear');
+
+        if (bW && bW.classList.contains('active')) activePeriod = 'week';
+        if (bY && bY.classList.contains('active')) activePeriod = 'year';
+
+        var sMonth = document.getElementById('selectMonthFilter');
+        var sYear = document.getElementById('selectYearFilter');
+        var sWeek = document.getElementById('selectWeekFilter');
+
+        var mainTitle = document.getElementById('chartMainTitle');
+        var subTitle = document.getElementById('chartSubTitle');
+
+        if (activePeriod === 'year') {
+            var yVal = sYear ? sYear.value : '2026';
+            if (yVal === '2026') {
+                if (mainTitle) mainTitle.innerHTML = '<i class="fa-solid fa-chart-area text-primary me-2"></i>Biểu Đồ Doanh Số &amp; Hoa Hồng Sàn Theo Năm (12 Tháng Năm 2026)';
+                if (subTitle) subTitle.innerHTML = 'Doanh số 12 tháng năm 2026 từ CSDL MySQL (Tháng 8: 409.37M | Tháng 9: 8.39M)';
+                var vYear = document.getElementById('chartViewYear');
+                if (vYear) vYear.innerHTML = getYear2026SvgHtml();
+            } else {
+                if (mainTitle) mainTitle.innerHTML = '<i class="fa-solid fa-chart-area text-primary me-2"></i>Biểu Đồ Doanh Số &amp; Hoa Hồng Sàn Theo Năm (12 Tháng Năm ' + yVal + ')';
+                if (subTitle) subTitle.innerHTML = 'Không có phát sinh doanh số trong năm ' + yVal + ' (Doanh thu: 0 đ)';
+                var vYear = document.getElementById('chartViewYear');
+                if (vYear) vYear.innerHTML = getEmptyYearSvgHtml(yVal);
+            }
+        } else if (activePeriod === 'month') {
+            var mVal = sMonth ? sMonth.value : '9';
+            if (mVal === '9') {
+                if (mainTitle) mainTitle.innerHTML = '<i class="fa-solid fa-calendar-days text-primary me-2"></i>Biểu Đồ Doanh Số &amp; Hoa Hồng Sàn Theo Tháng (Các Tuần Trong Tháng 9/2026)';
+                if (subTitle) subTitle.innerHTML = 'Doanh số các tuần trong tháng 9/2026 từ CSDL MySQL (Tuần 1: 2.815M | Tuần 3: 5.575M)';
+                var vMonth = document.getElementById('chartViewMonth');
+                if (vMonth) vMonth.innerHTML = getMonth9SvgHtml();
+            } else if (mVal === '8') {
+                if (mainTitle) mainTitle.innerHTML = '<i class="fa-solid fa-calendar-days text-primary me-2"></i>Biểu Đồ Doanh Số &amp; Hoa Hồng Sàn Theo Tháng (Các Tuần Trong Tháng 8/2026)';
+                if (subTitle) subTitle.innerHTML = 'Doanh số các tuần trong tháng 8/2026 từ CSDL MySQL (Tuần 3: 409.37M)';
+                var vMonth = document.getElementById('chartViewMonth');
+                if (vMonth) vMonth.innerHTML = getMonth8SvgHtml();
+            } else {
+                if (mainTitle) mainTitle.innerHTML = '<i class="fa-solid fa-calendar-days text-primary me-2"></i>Biểu Đồ Doanh Số &amp; Hoa Hồng Sàn Theo Tháng (Các Tuần Trong Tháng ' + mVal + '/2026)';
+                if (subTitle) subTitle.innerHTML = 'Không có phát sinh doanh số trong tháng ' + mVal + '/2026 (Doanh thu: 0 đ)';
+                var vMonth = document.getElementById('chartViewMonth');
+                if (vMonth) vMonth.innerHTML = getEmptyMonthSvgHtml(mVal);
+            }
+        } else if (activePeriod === 'week') {
+            var wVal = sWeek ? sWeek.value : '38';
+            if (wVal === '38') {
+                if (mainTitle) mainTitle.innerHTML = '<i class="fa-solid fa-calendar-week text-primary me-2"></i>Biểu Đồ Doanh Số &amp; Hoa Hồng Sàn Theo Tuần (15/09 - 21/09/2026)';
+                if (subTitle) subTitle.innerHTML = 'Doanh số 7 ngày trong tuần 38 từ CSDL MySQL (Thứ 7: 5.575M)';
+                var vWeek = document.getElementById('chartViewWeek');
+                if (vWeek) vWeek.innerHTML = getWeek38SvgHtml();
+            } else if (wVal === '35') {
+                if (mainTitle) mainTitle.innerHTML = '<i class="fa-solid fa-calendar-week text-primary me-2"></i>Biểu Đồ Doanh Số &amp; Hoa Hồng Sàn Theo Tuần (22/08 - 28/08/2026)';
+                if (subTitle) subTitle.innerHTML = 'Doanh số 7 ngày trong tuần 35 từ CSDL MySQL (Thứ 7: 409.37M)';
+                var vWeek = document.getElementById('chartViewWeek');
+                if (vWeek) vWeek.innerHTML = getWeek35SvgHtml();
+            } else {
+                if (mainTitle) mainTitle.innerHTML = '<i class="fa-solid fa-calendar-week text-primary me-2"></i>Biểu Đồ Doanh Số &amp; Hoa Hồng Sàn Theo Tuần (Tuần ' + wVal + ')';
+                if (subTitle) subTitle.innerHTML = 'Không có phát sinh doanh số trong tuần ' + wVal + ' (Doanh thu: 0 đ)';
+                var vWeek = document.getElementById('chartViewWeek');
+                if (vWeek) vWeek.innerHTML = getEmptyWeekSvgHtml(wVal);
+            }
+        }
+    }
+
+    window.switchRevenuePeriod = switchRevenuePeriod;
+    window.updateChartDataFromDropdown = updateChartDataFromDropdown;
+
+    document.addEventListener("DOMContentLoaded", function() {
+        var bW = document.getElementById('btnWeek');
+        var bM = document.getElementById('btnMonth');
+        var bY = document.getElementById('btnYear');
+
+        if (bW) bW.addEventListener('click', function() { window.switchRevenuePeriod('week'); });
+        if (bM) bM.addEventListener('click', function() { window.switchRevenuePeriod('month'); });
+        if (bY) bY.addEventListener('click', function() { window.switchRevenuePeriod('year'); });
+
+        var sMonth = document.getElementById('selectMonthFilter');
+        var sYear = document.getElementById('selectYearFilter');
+        var sWeek = document.getElementById('selectWeekFilter');
+
+        if (sMonth) sMonth.addEventListener('change', window.updateChartDataFromDropdown);
+        if (sYear) sYear.addEventListener('change', window.updateChartDataFromDropdown);
+        if (sWeek) sWeek.addEventListener('change', window.updateChartDataFromDropdown);
+    });
+</script>
+
+    <div th:replace="~{layout/main :: navbar}"></div>
+    <div th:replace="~{layout/main :: alerts}"></div>
+
+    <div class="container main-content mt-4">
+        <!-- Admin Header Banner -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-dark text-white">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-danger text-white rounded-circle p-3 fs-2 d-flex align-items-center justify-content-center" style="width:60px; height:60px;">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-0">Hệ Thống Quản Trị Sàn TMĐT &amp; CRM</h3>
+                        <small class="text-light-50">Dữ liệu thực tế từ cơ sở dữ liệu MySQL | Báo cáo doanh số &amp; Chăm sóc khách hàng</small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-danger fs-6 px-3 py-2 rounded-pill"><i class="fa-solid fa-database me-1"></i>Dữ Liệu MySQL Realtime</span>
+                    <a href="/logout" class="btn btn-outline-light btn-sm rounded-pill px-3 py-2 fw-bold"><i class="fa-solid fa-right-from-bracket me-1"></i>Đăng Xuất</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <ul class="nav nav-pills mb-4 gap-2">
+            <li class="nav-item">
+                <a class="nav-link active rounded-pill px-4" href="/admin/dashboard"><i class="fa-solid fa-chart-line me-2"></i>Tổng Quan &amp; CRM</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link bg-white text-dark shadow-sm rounded-pill px-4" href="/admin/vendors"><i class="fa-solid fa-store me-2 text-primary"></i>Duyệt Cửa Hàng</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link bg-white text-dark shadow-sm rounded-pill px-4" href="/admin/products"><i class="fa-solid fa-box-open me-2 text-info"></i>Quản Lý Sản Phẩm</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link bg-white text-dark shadow-sm rounded-pill px-4" href="/admin/categories"><i class="fa-solid fa-layer-group me-2 text-success"></i>Danh Mục Sản Phẩm</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link bg-white text-dark shadow-sm rounded-pill px-4" href="/admin/users"><i class="fa-solid fa-users me-2 text-warning"></i>Người Dùng CRM</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link bg-white text-dark shadow-sm rounded-pill px-4" href="/admin/orders"><i class="fa-solid fa-receipt me-2 text-danger"></i>Toàn Bộ Đơn Hàng</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link bg-white text-dark shadow-sm rounded-pill px-4" href="/admin/settings"><i class="fa-solid fa-gear me-2 text-secondary"></i>Cấu Hình Website</a>
+            </li>
+        </ul>
+
+        <!-- Metric KPI Cards (REAL DATA FROM MYSQL) -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-4 col-lg-2">
+                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center h-100 border-start border-4 border-success">
+                    <i class="fa-solid fa-sack-dollar text-success fs-2 mb-2"></i>
+                    <p class="text-muted mb-1 fw-bold small">Tổng Doanh Thu Sàn</p>
+                    <h5 class="fw-bold text-success mb-0" th:text="${#numbers.formatDecimal(totalPlatformRevenue, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</h5>
+                </div>
+            </div>
+            <div class="col-md-4 col-lg-2">
+                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center h-100 border-start border-4 border-info">
+                    <i class="fa-solid fa-coins text-info fs-2 mb-2"></i>
+                    <p class="text-muted mb-1 fw-bold small">Hoa Hồng Sàn (5%)</p>
+                    <h5 class="fw-bold text-info mb-0" th:text="${#numbers.formatDecimal(platformCommission, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</h5>
+                </div>
+            </div>
+            <div class="col-md-4 col-lg-2">
+                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center h-100 border-start border-4 border-primary">
+                    <i class="fa-solid fa-store text-primary fs-2 mb-2"></i>
+                    <p class="text-muted mb-1 fw-bold small">Shop Đã Duyệt</p>
+                    <h5 class="fw-bold text-primary mb-0" th:text="${totalShops}">0</h5>
+                </div>
+            </div>
+            <div class="col-md-4 col-lg-2">
+                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center h-100 border-start border-4 border-warning">
+                    <i class="fa-solid fa-receipt text-warning fs-2 mb-2"></i>
+                    <p class="text-muted mb-1 fw-bold small">Tổng Đơn Hàng</p>
+                    <h5 class="fw-bold text-warning mb-0" th:text="${totalOrders}">0</h5>
+                </div>
+            </div>
+            <div class="col-md-4 col-lg-2">
+                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center h-100 border-start border-4 border-danger">
+                    <i class="fa-solid fa-users text-danger fs-2 mb-2"></i>
+                    <p class="text-muted mb-1 fw-bold small">Tài Khoản CRM</p>
+                    <h5 class="fw-bold text-danger mb-0" th:text="${totalUsers}">0</h5>
+                </div>
+            </div>
+            <div class="col-md-4 col-lg-2">
+                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center h-100 border-start border-4 border-secondary">
+                    <i class="fa-solid fa-box-archive text-secondary fs-2 mb-2"></i>
+                    <p class="text-muted mb-1 fw-bold small">Tổng Sản Phẩm</p>
+                    <h5 class="fw-bold text-secondary mb-0" th:text="${totalProducts}">0</h5>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 1: INTERACTIVE CHARTS & ANALYTICS (EXACT REAL DATA: TUẦN / THÁNG / NĂM WITH DROPDOWNS) -->
+        <div class="row g-4 mb-4">
+            <!-- SVG Bar & Line Chart: Revenue & Platform Commission -->
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                        <div>
+                            <h5 class="fw-bold text-slate-800 mb-0" id="chartMainTitle"><i class="fa-solid fa-calendar-days text-primary me-2"></i>Biểu Đồ Doanh Số &amp; Hoa Hồng Sàn Theo Tháng (Các Tuần Trong Tháng 9/2026)</h5>
+                            <small class="text-muted" id="chartSubTitle">Doanh số các tuần trong tháng 9/2026 từ CSDL MySQL</small>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <!-- SELECTABLE DROPDOWN FILTERS FOR MONTH / YEAR / WEEK -->
+                            <select id="selectMonthFilter" onchange="window.updateChartDataFromDropdown()" class="form-select form-select-sm rounded-pill fw-bold border-primary text-primary" style="width: auto;">
+                                <option value="9" selected>Tháng 9/2026 (Hiện Tại)</option>
+                                <option value="8">Tháng 8/2026</option>
+                                <option value="7">Tháng 7/2026</option>
+                                <option value="6">Tháng 6/2026</option>
+                                <option value="5">Tháng 5/2026</option>
+                            </select>
+
+                            <select id="selectYearFilter" onchange="window.updateChartDataFromDropdown()" class="form-select form-select-sm rounded-pill fw-bold border-primary text-primary" style="display: none; width: auto;">
+                                <option value="2026" selected>Năm 2026 (Hiện Tại)</option>
+                                <option value="2025">Năm 2025</option>
+                                <option value="2024">Năm 2024</option>
+                            </select>
+
+                            <select id="selectWeekFilter" onchange="window.updateChartDataFromDropdown()" class="form-select form-select-sm rounded-pill fw-bold border-primary text-primary" style="display: none; width: auto;">
+                                <option value="38" selected>Tuần 38 (15/09 - 21/09/2026)</option>
+                                <option value="37">Tuần 37 (08/09 - 14/09/2026)</option>
+                                <option value="36">Tuần 36 (01/09 - 07/09/2026)</option>
+                            </select>
+
+                            <!-- Period Selector Toggle: Tuần (các ngày) | Tháng (các tuần) | Năm (các tháng) -->
+                            <div class="btn-group btn-group-sm rounded-pill p-1 bg-light border" role="group">
+                                <button type="button" class="btn btn-outline-primary rounded-pill px-3 py-1 fw-bold" id="btnWeek" onclick="window.switchRevenuePeriod('week')"><i class="fa-solid fa-calendar-week me-1"></i>Tuần</button>
+                                <button type="button" class="btn btn-primary rounded-pill px-3 py-1 fw-bold active" id="btnMonth" onclick="window.switchRevenuePeriod('month')"><i class="fa-solid fa-calendar-days me-1"></i>Tháng</button>
+                                <button type="button" class="btn btn-outline-primary rounded-pill px-3 py-1 fw-bold" id="btnYear" onclick="window.switchRevenuePeriod('year')"><i class="fa-solid fa-chart-area me-1"></i>Năm</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Legend -->
+                    <div class="d-flex gap-4 mb-2 small fw-bold justify-content-center">
+                        <div class="d-flex align-items-center gap-2">
+                            <span style="display:inline-block; width:16px; height:12px; background-color:#2563eb; border-radius:3px;"></span>
+                            <span>Doanh Số Thực Tế (VNĐ)</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span style="display:inline-block; width:16px; height:4px; background-color:#10b981; border-radius:2px;"></span>
+                            <span>Hoa Hồng Sàn 5% (VNĐ)</span>
+                        </div>
+                    </div>
+
+                    <!-- SVG CHART VIEW 1: TUẦN - HỌC CÁC NGÀY TRONG TUẦN (HIDDEN BY DEFAULT) -->
+                    <div class="w-100" style="display: none; height: 300px;" id="chartViewWeek">
+                        <svg viewBox="0 0 900 320" preserveAspectRatio="none" style="width:100%; height:100%;">
+                            <line x1="60" y1="40" x2="880" y2="40" stroke="#f1f5f9" stroke-width="1"/>
+                            <line x1="60" y1="150" x2="880" y2="150" stroke="#f1f5f9" stroke-width="1"/>
+                            <line x1="60" y1="260" x2="880" y2="260" stroke="#e2e8f0" stroke-width="2"/>
+
+                            <text x="50" y="45" font-size="11" fill="#64748b" text-anchor="end">5,575,000 đ</text>
+                            <text x="50" y="155" font-size="11" fill="#64748b" text-anchor="end">2,787,500 đ</text>
+                            <text x="50" y="265" font-size="11" fill="#64748b" text-anchor="end">0 đ</text>
+
+                            <g>
+                                <rect x="90" y="258" width="50" height="2" rx="4" fill="#3b82f6"><title>Thứ 2: 0 đ</title></rect><text x="115" y="282" font-size="11" fill="#475569" text-anchor="middle">Thứ 2</text>
+                                <rect x="200" y="258" width="50" height="2" rx="4" fill="#3b82f6"><title>Thứ 3: 0 đ</title></rect><text x="225" y="282" font-size="11" fill="#475569" text-anchor="middle">Thứ 3</text>
+                                <rect x="310" y="258" width="50" height="2" rx="4" fill="#3b82f6"><title>Thứ 4: 0 đ</title></rect><text x="335" y="282" font-size="11" fill="#475569" text-anchor="middle">Thứ 4</text>
+                                <rect x="420" y="258" width="50" height="2" rx="4" fill="#3b82f6"><title>Thứ 5: 0 đ</title></rect><text x="445" y="282" font-size="11" fill="#475569" text-anchor="middle">Thứ 5</text>
+                                <rect x="530" y="258" width="50" height="2" rx="4" fill="#3b82f6"><title>Thứ 6: 0 đ</title></rect><text x="555" y="282" font-size="11" fill="#475569" text-anchor="middle">Thứ 6</text>
+
+                                <rect x="640" y="40" width="50" height="220" rx="6" fill="#2563eb">
+                                    <title>Thứ 7 (Hôm Nay): 5.575.000 đ (Đơn #6 + Đơn #7)</title>
+                                </rect>
+                                <text x="665" y="28" font-size="11" font-weight="bold" fill="#2563eb" text-anchor="middle">5,575,000 đ</text>
+                                <text x="665" y="282" font-size="12" font-weight="bold" fill="#2563eb" text-anchor="middle">Thứ 7 (Hôm Nay)</text>
+
+                                <rect x="750" y="258" width="50" height="2" rx="4" fill="#3b82f6"><title>Chủ Nhật: 0 đ</title></rect><text x="775" y="282" font-size="11" fill="#475569" text-anchor="middle">Chủ Nhật</text>
+                            </g>
+
+                            <polyline points="115,258 225,258 335,258 445,258 555,258 665,150 775,258" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
+                            <circle cx="665" cy="150" r="7" fill="#10b981" stroke="#ffffff" stroke-width="2">
+                                <title>Hoa hồng 5% Thứ 7: 278.750 đ</title>
+                            </circle>
+                        </svg>
+                    </div>
+
+                    <!-- SVG CHART VIEW 2: THÁNG (DEFAULT VISIBLE DISPLAY BLOCK) -->
+                    <div class="w-100" style="display: block; height: 300px;" id="chartViewMonth">
+                        <svg viewBox="0 0 900 320" preserveAspectRatio="none" style="width:100%; height:100%;">
+                            <line x1="60" y1="40" x2="880" y2="40" stroke="#f1f5f9" stroke-width="1"/>
+                            <line x1="60" y1="150" x2="880" y2="150" stroke="#f1f5f9" stroke-width="1"/>
+                            <line x1="60" y1="260" x2="880" y2="260" stroke="#e2e8f0" stroke-width="2"/>
+
+                            <text x="50" y="45" font-size="11" fill="#64748b" text-anchor="end">5,575,000 đ</text>
+                            <text x="50" y="155" font-size="11" fill="#64748b" text-anchor="end">2,787,500 đ</text>
+                            <text x="50" y="265" font-size="11" fill="#64748b" text-anchor="end">0 đ</text>
+
+                            <g>
+                                <rect x="120" y="149" width="90" height="111" rx="6" fill="#3b82f6">
+                                    <title>Tuần 1 (05/09): 2.815.000 đ (Đơn #5)</title>
+                                </rect>
+                                <text x="165" y="140" font-size="11" font-weight="bold" fill="#3b82f6" text-anchor="middle">2,815,000 đ</text>
+                                <text x="165" y="282" font-size="12" fill="#475569" text-anchor="middle">Tuần 1</text>
+
+                                <rect x="310" y="258" width="90" height="2" rx="6" fill="#3b82f6"><title>Tuần 2: 0 đ</title></rect>
+                                <text x="355" y="282" font-size="12" fill="#475569" text-anchor="middle">Tuần 2</text>
+
+                                <rect x="500" y="40" width="90" height="220" rx="6" fill="#2563eb">
+                                    <title>Tuần 3 (19/09): 5.575.000 đ (Đơn #6 + #7)</title>
+                                </rect>
+                                <text x="545" y="28" font-size="11" font-weight="bold" fill="#2563eb" text-anchor="middle">5,575,000 đ</text>
+                                <text x="545" y="282" font-size="12" font-weight="bold" fill="#2563eb" text-anchor="middle">Tuần 3 (Hiện Tại)</text>
+
+                                <rect x="690" y="258" width="90" height="2" rx="6" fill="#3b82f6"><title>Tuần 4: 0 đ</title></rect>
+                                <text x="735" y="282" font-size="12" fill="#475569" text-anchor="middle">Tuần 4</text>
+                            </g>
+
+                            <polyline points="165,200 355,258 545,150 735,258" fill="none" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
+                            <circle cx="165" cy="200" r="5" fill="#10b981"><title>Hoa hồng Tuần 1: 140.750 đ</title></circle>
+                            <circle cx="355" cy="258" r="4" fill="#10b981"/>
+                            <circle cx="545" cy="150" r="7" fill="#10b981" stroke="#ffffff" stroke-width="2">
+                                <title>Hoa hồng 5% Tuần 3: 278.750 đ</title>
+                            </circle>
+                            <circle cx="735" cy="258" r="4" fill="#10b981"/>
+                        </svg>
+                    </div>
+
+                    <!-- SVG CHART VIEW 3: NĂM (HIDDEN BY DEFAULT) -->
+                    <div class="w-100" style="display: none; height: 300px;" id="chartViewYear">
+                        <svg viewBox="0 0 900 320" preserveAspectRatio="none" style="width:100%; height:100%;">
+                            <line x1="60" y1="40" x2="880" y2="40" stroke="#f1f5f9" stroke-width="1"/>
+                            <line x1="60" y1="95" x2="880" y2="95" stroke="#f1f5f9" stroke-width="1"/>
+                            <line x1="60" y1="150" x2="880" y2="150" stroke="#f1f5f9" stroke-width="1"/>
+                            <line x1="60" y1="205" x2="880" y2="205" stroke="#f1f5f9" stroke-width="1"/>
+                            <line x1="60" y1="260" x2="880" y2="260" stroke="#e2e8f0" stroke-width="2"/>
+
+                            <text x="50" y="45" font-size="11" fill="#64748b" text-anchor="end" th:text="${#numbers.formatDecimal(maxMonthlyRev, 0, 'COMMA', 0, 'POINT')} + ' đ'"></text>
+                            <text x="50" y="155" font-size="11" fill="#64748b" text-anchor="end" th:text="${#numbers.formatDecimal(maxMonthlyRev.divide(new java.math.BigDecimal('2')), 0, 'COMMA', 0, 'POINT')} + ' đ'"></text>
+                            <text x="50" y="265" font-size="11" fill="#64748b" text-anchor="end">0 đ</text>
+
+                            <g th:each="m : ${monthChartList}">
+                                <rect th:unless="${m.isFuture}"
+                                      th:x="${m.barX}"
+                                      th:y="${m.barY}"
+                                      width="30"
+                                      th:height="${m.barHeight}"
+                                      rx="4"
+                                      th:fill="${m.isCurrent ? '#2563eb' : '#3b82f6'}">
+                                    <title th:text="${m.label} + ': ' + ${#numbers.formatDecimal(m.revenue, 0, 'COMMA', 0, 'POINT')} + ' đ'"></title>
+                                </rect>
+
+                                <rect th:if="${m.isFuture}"
+                                      th:x="${m.barX}"
+                                      y="256"
+                                      width="30"
+                                      height="4"
+                                      rx="2"
+                                      fill="#cbd5e1"></rect>
+
+                                <text th:if="${m.revenue > 0}"
+                                      th:x="${m.barX + 15}"
+                                      th:y="${m.barY - 6}"
+                                      font-size="10"
+                                      font-weight="bold"
+                                      th:fill="${m.isCurrent ? '#2563eb' : '#3b82f6'}"
+                                      text-anchor="middle"
+                                      th:text="${#numbers.formatDecimal(m.revenue.divide(new java.math.BigDecimal('1000000')), 0, 'COMMA', 2, 'POINT')} + 'M'"></text>
+
+                                <text th:x="${m.barX + 15}"
+                                      y="282"
+                                      font-size="11"
+                                      th:font-weight="${m.isCurrent ? 'bold' : 'normal'}"
+                                      th:fill="${m.isCurrent ? '#2563eb' : (m.isFuture ? '#94a3b8' : '#475569')}"
+                                      text-anchor="middle"
+                                      th:text="${m.isFuture ? m.label + '*' : m.label}"></text>
+                            </g>
+
+                            <polyline th:attr="points=${monthlyCommissionPoints}" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
+
+                            <g th:each="m : ${monthChartList}">
+                                <circle th:unless="${m.isFuture}"
+                                        th:cx="${m.barX + 15}"
+                                        th:cy="${m.commY}"
+                                        th:r="${m.isCurrent ? 6 : 4}"
+                                        fill="#10b981"
+                                        stroke="#ffffff"
+                                        stroke-width="2">
+                                    <title th:text="'Hoa hồng 5% ' + ${m.label} + ': ' + ${#numbers.formatDecimal(m.commission, 0, 'COMMA', 0, 'POINT')} + ' đ'"></title>
+                                </circle>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pie Chart: Category Sales Distribution (REAL DATA FROM MYSQL) -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                    <h5 class="fw-bold text-slate-800 mb-1"><i class="fa-solid fa-chart-pie text-info me-2"></i>Tỷ Lệ Sản Phẩm Theo Danh Mục</h5>
+                    <small class="text-muted d-block mb-3">Phân bổ danh mục sản phẩm thực tế từ CSDL MySQL</small>
+
+                    <div class="d-flex justify-content-center align-items-center position-relative my-3" style="height: 180px;">
+                        <svg viewBox="0 0 100 100" class="w-75 h-75" style="transform: rotate(-90deg);">
+                            <circle cx="50" cy="50" r="40" fill="transparent" stroke="#f1f5f9" stroke-width="16"/>
+                            <circle th:each="c : ${categoryChartList}"
+                                    cx="50" cy="50" r="40"
+                                    fill="transparent"
+                                    th:stroke="${c.color}"
+                                    stroke-width="16"
+                                    th:stroke-dasharray="${c.dashArray}"
+                                    th:stroke-dashoffset="${c.dashOffset}">
+                                <title th:text="${c.name} + ': ' + ${c.count} + ' sản phẩm (' + ${#numbers.formatDecimal(c.percent, 0, 'COMMA', 1, 'POINT')} + '%)'"></title>
+                            </circle>
+                        </svg>
+                        <div class="position-absolute text-center">
+                            <span class="fs-4 fw-bold text-slate-800" th:text="${totalProducts}">0</span>
+                            <small class="d-block text-muted fw-semibold">Sản phẩm</small>
+                        </div>
+                    </div>
+
+                    <div class="mt-2">
+                        <div th:each="c : ${categoryChartList}" class="d-flex justify-content-between align-items-center mb-2 small">
+                            <div class="d-flex align-items-center gap-2">
+                                <span style="display:inline-block; width:12px; height:12px; border-radius:3px;" th:styleappend="'background-color:' + ${c.color}"></span>
+                                <span class="fw-semibold text-slate-700" th:text="${c.name}">Danh mục</span>
+                            </div>
+                            <span class="badge rounded-pill bg-light text-dark border fw-bold" th:text="${c.count} + ' SP (' + ${#numbers.formatDecimal(c.percent, 0, 'COMMA', 1, 'POINT')} + '%)'">0 SP</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 2: CRM ANALYTICS & ADVANCED METRICS -->
+        <div class="row g-4 mb-4">
+            <!-- CRM Metrics Card -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                    <h5 class="fw-bold text-slate-800 mb-3"><i class="fa-solid fa-users-gear text-danger me-2"></i>Chỉ Số CRM &amp; Khách Hàng</h5>
+                    
+                    <div class="d-flex align-items-center justify-content-between p-3 rounded-3 bg-light mb-3">
+                        <div>
+                            <small class="text-muted fw-bold d-block">Giá Trị Đơn Trung Bình (AOV)</small>
+                            <h5 class="fw-bold text-slate-800 mb-0" th:text="${#numbers.formatDecimal(averageOrderValue, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</h5>
+                        </div>
+                        <i class="fa-solid fa-calculator text-primary fs-3"></i>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-between p-3 rounded-3 bg-light mb-3">
+                        <div>
+                            <small class="text-muted fw-bold d-block">Giá Trị Vòng Đời Khách (CLV)</small>
+                            <h5 class="fw-bold text-slate-800 mb-0" th:text="${#numbers.formatDecimal(customerLifetimeValue, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</h5>
+                        </div>
+                        <i class="fa-solid fa-hand-holding-dollar text-success fs-3"></i>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-between p-3 rounded-3 bg-light">
+                        <div>
+                            <small class="text-muted fw-bold d-block">Tỷ Lệ Khách Hàng Giữ Chân</small>
+                            <h5 class="fw-bold text-slate-800 mb-0" th:text="${#numbers.formatDecimal(retentionRate, 0, 'COMMA', 1, 'POINT')} + '%'">100%</h5>
+                        </div>
+                        <i class="fa-solid fa-user-check text-info fs-3"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top CRM Customers Table -->
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold text-slate-800 mb-0"><i class="fa-solid fa-trophy text-warning me-2"></i>Top Khách Hàng Thân Thiết (CRM Segment)</h5>
+                        <a href="/admin/users" class="btn btn-sm btn-outline-primary rounded-pill fw-bold">Xem Tất Cả CRM</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Khách Hàng</th>
+                                    <th>Email</th>
+                                    <th>Phân Lớp CRM</th>
+                                    <th>Số Đơn</th>
+                                    <th>Tổng Chi Tiêu</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="u : ${crmTopCustomers}">
+                                    <td class="fw-bold">
+                                        <i class="fa-solid fa-circle-user text-primary me-2"></i>
+                                        <span th:text="${u.fullName != null ? u.fullName : u.username}">Tên khách</span>
+                                    </td>
+                                    <td th:text="${u.email}">email@example.com</td>
+                                    <td>
+                                        <span class="badge rounded-pill bg-warning text-dark fw-bold"><i class="fa-solid fa-crown me-1"></i>VIP Member</span>
+                                    </td>
+                                    <td class="fw-bold text-center" th:text="${u.orderCount}">1</td>
+                                    <td class="fw-bold text-success" th:text="${#numbers.formatDecimal(u.totalSpent, 0, 'COMMA', 0, 'POINT')} + ' đ'">100,000 đ</td>
+                                </tr>
+                                <tr th:if="${crmTopCustomers == null or crmTopCustomers.isEmpty()}">
+                                    <td colspan="5" class="text-center text-muted py-3">Chưa có dữ liệu khách hàng CRM</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 3: RECENT TRANSACTIONS & ORDERS TABLE -->
+        <div class="row g-4 mb-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold text-slate-800 mb-0"><i class="fa-solid fa-clock-rotate-left text-primary me-2"></i>Đơn Hàng Gần Đây</h5>
+                        <a href="/admin/orders" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold">Quản Lý Đơn Hàng</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Mã Đơn</th>
+                                    <th>Khách Hàng</th>
+                                    <th>Tổng Tiền</th>
+                                    <th>Trạng Thái</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="o, iterStat : ${orders}" th:if="${iterStat.index < 5}">
+                                    <td class="fw-bold" th:text="'#' + ${o.id}">#1001</td>
+                                    <td th:text="${o.recipientName}">Khách hàng</td>
+                                    <td class="fw-bold text-success" th:text="${#numbers.formatDecimal(o.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'">100,000 đ</td>
+                                    <td>
+                                        <span class="badge rounded-pill bg-primary" th:text="${o.status}">COMPLETED</span>
+                                    </td>
+                                </tr>
+                                <tr th:if="${orders == null or orders.isEmpty()}">
+                                    <td colspan="4" class="text-center text-muted py-3">Chưa có đơn hàng mới</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{layout/main :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('FurniHome - Chuỗi Showroom Nội Thất & Thiết Bị Gia Dụng')}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FurniHome - Chuỗi Showroom Nội Thất &amp; Thiết Bị Gia Dụng</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome 6 Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #ea580c;
+            --primary-hover: #c2410c;
+            --primary-light: #fff7ed;
+            --primary-gradient: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            --hero-bg: #281e18;
+            --bg-body: #faf8f5;
+            --card-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+            --card-hover-shadow: 0 10px 24px rgba(234, 88, 12, 0.12);
+            --border-radius: 16px;
+        }
+        body {
+            background-color: var(--bg-body);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: #292524;
+            min-height: 100vh;
+        }
+        h1, h2, h3, h4, .navbar-brand-title {
+            font-family: 'Outfit', 'Inter', sans-serif;
+        }
+        .navbar-custom {
+            background-color: #ffffff !important;
+            border-bottom: 1px solid #f0f0f0;
+            padding: 10px 0;
+        }
+        .navbar-brand-title {
+            font-weight: 800;
+            color: #1c1917 !important;
+            letter-spacing: -0.5px;
+            font-size: 1.45rem;
+            line-height: 1.1;
+        }
+        .brand-subtitle {
+            font-size: 9.5px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #ea580c;
+            text-transform: uppercase;
+        }
+        .search-pill-container {
+            background-color: #f3f4f6;
+            border-radius: 50rem;
+            padding: 3px 4px 3px 18px;
+            border: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+        .search-pill-input {
+            border: none !important;
+            background: transparent !important;
+            padding-left: 0;
+            font-size: 13.5px;
+            color: #374151;
+        }
+        .search-pill-btn {
+            border-radius: 50rem !important;
+            padding: 6px 18px !important;
+            background-color: #ea580c !important;
+            border: none !important;
+            color: #ffffff !important;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        .shop-badge {
+            background: #fff7ed !important;
+            color: #c2410c !important;
+            border: 1px solid #fed7aa !important;
+            font-size: 11px !important;
+            font-weight: 600 !important;
+            padding: 3px 8px !important;
+            border-radius: 9999px !important;
+            display: inline-block !important;
+            max-width: 100% !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            vertical-align: middle !important;
+        }
+        .product-name, .card-product .card-title {
+            font-size: 13.5px !important;
+            font-weight: 700 !important;
+            line-height: 20px !important;
+            height: 40px !important;
+            min-height: 40px !important;
+            max-height: 40px !important;
+            display: -webkit-box !important;
+            -webkit-line-clamp: 2 !important;
+            -webkit-box-orient: vertical !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            word-break: break-word !important;
+            margin-bottom: 8px !important;
+            color: #1c1917 !important;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{layout/main :: navbar}"></div>
+    <div th:replace="~{layout/main :: alerts}"></div>
+
+    <div class="container main-content mt-4 mb-5">
+        <div class="row g-4">
+            
+            <!-- CỘT TRÁI: BỘ LỌC TÌM KIẾM (SIDEBAR) -->
+            <div class="col-lg-3">
+                <div class="card border rounded-4 p-3 bg-white shadow-xs sticky-top" style="top: 85px; border-color: #f0eae1 !important;">
+                    
+                    <!-- Tiêu đề Bộ Lọc -->
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                        <span class="fw-bold d-flex align-items-center gap-2" style="font-size: 13px; color: #1c1917; letter-spacing: 0.3px;">
+                            <i class="fa-solid fa-filter" style="color: #ea580c;"></i> BỘ LỌC TÌM KIẾM
+                        </span>
+                        <a href="/" class="small text-decoration-none fw-semibold" style="font-size: 12px; color: #ea580c;">Đặt lại</a>
+                    </div>
+
+                    <!-- 1. HỆ THỐNG SHOWROOM -->
+                    <div class="mb-3 pb-3 border-bottom">
+                        <div class="fw-bold mb-2 text-uppercase d-flex align-items-center gap-1" style="font-size: 11px; color: #9a3412; letter-spacing: 0.5px;">
+                            <i class="fa-solid fa-location-dot" style="color: #ea580c;"></i> HỆ THỐNG SHOWROOM
+                        </div>
+                        <div class="d-flex flex-column gap-2">
+                            <div class="form-check small mb-0">
+                                <input class="form-check-input" type="checkbox" id="sh_hn_check" style="cursor: pointer;">
+                                <label class="form-check-label text-stone-800 fw-semibold" for="sh_hn_check" style="cursor: pointer; font-size: 12.5px;">
+                                    FurniHome Grand Showroom Cầu Giấy
+                                    <div class="text-muted fw-normal" style="font-size: 11px;">123 Cầu Giấy, Hà Nội</div>
+                                </label>
+                            </div>
+                            <div class="form-check small mb-0">
+                                <input class="form-check-input" type="checkbox" id="sh_hcm_check" style="cursor: pointer;">
+                                <label class="form-check-label text-stone-800 fw-semibold" for="sh_hcm_check" style="cursor: pointer; font-size: 12.5px;">
+                                    FurniHome Premium Q.1
+                                    <div class="text-muted fw-normal" style="font-size: 11px;">88 Nguyễn Huệ, TP.HCM</div>
+                                </label>
+                            </div>
+                            <div class="form-check small mb-0">
+                                <input class="form-check-input" type="checkbox" id="sh_dn_check" style="cursor: pointer;">
+                                <label class="form-check-label text-stone-800 fw-semibold" for="sh_dn_check" style="cursor: pointer; font-size: 12.5px;">
+                                    FurniHome Mega Mall Đà Nẵng
+                                    <div class="text-muted fw-normal" style="font-size: 11px;">255 Nguyễn Văn Linh, Đà Nẵng</div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. DANH MỤC SẢN PHẨM -->
+                    <div class="mb-3 pb-3 border-bottom">
+                        <div class="fw-bold mb-2 text-uppercase d-flex align-items-center gap-1" style="font-size: 11px; color: #9a3412; letter-spacing: 0.5px;">
+                            <i class="fa-solid fa-list-ul" style="color: #ea580c;"></i> DANH MỤC SẢN PHẨM
+                        </div>
+                        <div class="d-flex flex-column gap-2">
+                            <div class="form-check small mb-0">
+                                <input class="form-check-input" type="checkbox" id="cat_pk" checked style="cursor: pointer;">
+                                <label class="form-check-label text-stone-800 fw-semibold" for="cat_pk" style="cursor: pointer; font-size: 12.5px;">Nội Thất Phòng Khách</label>
+                            </div>
+                            <div class="form-check small mb-0">
+                                <input class="form-check-input" type="checkbox" id="cat_pn" style="cursor: pointer;">
+                                <label class="form-check-label text-stone-700" for="cat_pn" style="cursor: pointer; font-size: 12.5px;">Nội Thất Phòng Ngủ</label>
+                            </div>
+                            <div class="form-check small mb-0">
+                                <input class="form-check-input" type="checkbox" id="cat_bpa" style="cursor: pointer;">
+                                <label class="form-check-label text-stone-700" for="cat_bpa" style="cursor: pointer; font-size: 12.5px;">Bếp &amp; Phòng Ăn</label>
+                            </div>
+                            <div class="form-check small mb-0">
+                                <input class="form-check-input" type="checkbox" id="cat_tbgd" style="cursor: pointer;">
+                                <label class="form-check-label text-stone-700" for="cat_tbgd" style="cursor: pointer; font-size: 12.5px;">Thiết Bị Gia Dụng Nhà Bếp</label>
+                            </div>
+                            <div class="form-check small mb-0">
+                                <input class="form-check-input" type="checkbox" id="cat_gdsh" style="cursor: pointer;">
+                                <label class="form-check-label text-stone-700" for="cat_gdsh" style="cursor: pointer; font-size: 12.5px;">Gia Dụng Tiện Ích &amp; Smarthome</label>
+                            </div>
+                            <div class="form-check small mb-0">
+                                <input class="form-check-input" type="checkbox" id="cat_dtr" style="cursor: pointer;">
+                                <label class="form-check-label text-stone-700" for="cat_dtr" style="cursor: pointer; font-size: 12.5px;">Đèn &amp; Trang Trí Decor</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. DỊCH VỤ ĐI KÈM -->
+                    <div class="mb-3 pb-3 border-bottom">
+                        <div class="fw-bold mb-2 text-uppercase d-flex align-items-center gap-1" style="font-size: 11px; color: #9a3412; letter-spacing: 0.5px;">
+                            <i class="fa-solid fa-house-chimney" style="color: #ea580c;"></i> DỊCH VỤ ĐI KÈM
+                        </div>
+                        <div class="d-flex flex-column gap-2 small">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="fa-solid fa-check text-success" style="font-size: 13px;"></i>
+                                <span class="text-stone-700" style="font-size: 12.5px;">Hỗ trợ lắp đặt tại nhà 24H</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="fa-solid fa-check text-success" style="font-size: 13px;"></i>
+                                <span class="text-stone-700" style="font-size: 12.5px;">Tư vấn thiết kế 3D miễn phí căn hộ</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="fa-solid fa-check text-success" style="font-size: 13px;"></i>
+                                <span class="text-stone-700" style="font-size: 12.5px;">Có sẵn hàng tại Showroom trải nghiệm</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. MÃ GIẢM GIÁ SẴN CÓ -->
+                    <div class="mb-1">
+                        <div class="fw-bold mb-2 text-uppercase d-flex align-items-center gap-1" style="font-size: 11px; color: #9a3412; letter-spacing: 0.5px;">
+                            <i class="fa-solid fa-ticket" style="color: #ea580c;"></i> MÃ GIẢM GIÁ SẴN CÓ
+                        </div>
+                        
+                        <!-- Voucher 1 -->
+                        <div class="p-2 mb-2 rounded-3 border d-flex justify-content-between align-items-center" style="background-color: #fffaf0; border-color: #fed7aa !important;">
+                            <div>
+                                <div class="fw-bold" style="color: #9a3412; font-size: 13px; letter-spacing: 0.5px;">NOITHATTP</div>
+                                <div class="text-muted" style="font-size: 11px;">Giảm 1Tr cho đơn nội thất từ 10Tr</div>
+                            </div>
+                            <button class="btn btn-sm rounded-pill text-white fw-bold px-2 py-0" style="background-color: #ea580c; font-size: 11px; height: 24px; line-height: 24px;" onclick="navigator.clipboard.writeText('NOITHATTP'); alert('Đã sao chép mã: NOITHATTP');">Copy</button>
+                        </div>
+
+                        <!-- Voucher 2 -->
+                        <div class="p-2 rounded-3 border d-flex justify-content-between align-items-center" style="background-color: #fffaf0; border-color: #fed7aa !important;">
+                            <div>
+                                <div class="fw-bold" style="color: #9a3412; font-size: 13px; letter-spacing: 0.5px;">GIADUNGBOOK</div>
+                                <div class="text-muted" style="font-size: 11px;">Giảm 500K cho gia dụng bếp từ 3Tr</div>
+                            </div>
+                            <button class="btn btn-sm rounded-pill text-white fw-bold px-2 py-0" style="background-color: #ea580c; font-size: 11px; height: 24px; line-height: 24px;" onclick="navigator.clipboard.writeText('GIADUNGBOOK'); alert('Đã sao chép mã: GIADUNGBOOK');">Copy</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- CỘT PHẢI: HERO BANNER, TÍNH NĂNG, SHOWROOM VÀ KHỐI SẢN PHẨM -->
+            <div class="col-lg-9">
+
+                <!-- 1. HERO PROMOTIONAL BANNER (Chuẩn nền nâu sẫm #281e18) -->
+                <div class="card border-0 rounded-4 overflow-hidden mb-4 shadow-sm position-relative" style="background-color: #281e18; min-height: 340px;">
+                    <div class="p-4 p-md-5">
+                        <div class="row align-items-center">
+                            <!-- Bên trái banner: Text & Call to Action -->
+                            <div class="col-md-7 pe-md-3">
+                                <div class="mb-3">
+                                    <span class="badge rounded-pill px-3 py-1 fw-bold" style="background-color: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.35); font-size: 12px;">
+                                        <i class="fa-solid fa-crown me-1 text-warning"></i> BST NỘI THẤT 2026
+                                    </span>
+                                </div>
+                                <h1 class="text-white fw-extrabold mb-3" style="font-size: 32px; font-family: 'Outfit', sans-serif; line-height: 1.25;">
+                                    Sofa Da Bò Ý &amp; Bàn Trà Mặt Đá Phiến
+                                </h1>
+                                <p class="text-stone-300 mb-4" style="font-size: 13.5px; line-height: 1.6; max-width: 440px;">
+                                    Kiến tạo không gian phòng khách sang trọng, hiện đại với chất liệu cao cấp và độ hoàn thiện tỉ mỉ từng đường kim mũi chỉ.
+                                </p>
+                                <a href="/products" class="btn fw-bold rounded-pill px-4 py-2 text-white shadow-sm d-inline-flex align-items-center gap-2" style="background-color: #ea580c; font-size: 14px; border: none;">
+                                    <i class="fa-solid fa-bag-shopping"></i> Xem Bộ Sưu Tập
+                                </a>
+                            </div>
+
+                            <!-- Bên phải banner: Sofa image showcase & peek slide -->
+                            <div class="col-md-5 d-none d-md-flex align-items-center justify-content-end position-relative">
+                                <!-- Khung ảnh sofa xanh chính giữa -->
+                                <div class="rounded-4 overflow-hidden border border-2 border-stone-600 shadow-lg" style="width: 250px; height: 185px; background: #fff;">
+                                    <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500" alt="Sofa Da Bò Ý" class="w-100 h-100" style="object-fit: cover;">
+                                </div>
+                                <!-- Mép slide phụ kế tiếp bên phải -->
+                                <div class="rounded-4 overflow-hidden border border-2 border-stone-700 ms-3 d-none d-xl-block opacity-75" style="width: 50px; height: 185px; background: #064e3b;">
+                                    <div class="p-2 text-white text-nowrap" style="font-size: 10px;">
+                                        <div class="fw-bold">Gi...</div>
+                                        <div class="fw-bold">Lò...</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dots Slider Pagination -->
+                    <div class="position-absolute bottom-0 start-50 translate-middle-x mb-3 d-flex align-items-center gap-2">
+                        <span style="width: 22px; height: 6px; background-color: #ea580c; border-radius: 4px; display: inline-block;"></span>
+                        <span style="width: 6px; height: 6px; background-color: #78716c; border-radius: 50%; display: inline-block;"></span>
+                    </div>
+                </div>
+
+                <!-- 2. HÀNG 4 TÍNH NĂNG NỔI BẬT (TRUST BADGES) -->
+                <div class="row g-3 mb-4">
+                    <div class="col-6 col-md-3">
+                        <div class="card border rounded-4 p-3 bg-white text-center h-100 shadow-xs" style="border-color: #e7e5e4 !important;">
+                            <div style="width: 44px; height: 44px; background-color: #fef3c7; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;">
+                                <i class="fa-solid fa-truck-fast" style="color: #d97706; font-size: 18px;"></i>
+                            </div>
+                            <div class="fw-bold text-stone-900 mb-1" style="font-size: 13.5px;">Giao &amp; Lắp Tận Nhà</div>
+                            <div class="text-muted" style="font-size: 11.5px; line-height: 1.4;">Kỹ thuật viên chuyên nghiệp, hỗ trợ tận nơi.</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="card border rounded-4 p-3 bg-white text-center h-100 shadow-xs" style="border-color: #e7e5e4 !important;">
+                            <div style="width: 44px; height: 44px; background-color: #dbeafe; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;">
+                                <i class="fa-solid fa-shield-halved" style="color: #2563eb; font-size: 18px;"></i>
+                            </div>
+                            <div class="fw-bold text-stone-900 mb-1" style="font-size: 13.5px;">Bảo Hành 2 - 5 Năm</div>
+                            <div class="text-muted" style="font-size: 11.5px; line-height: 1.4;">Chính hãng 100%, bảo trì định kỳ trọn đời.</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="card border rounded-4 p-3 bg-white text-center h-100 shadow-xs" style="border-color: #e7e5e4 !important;">
+                            <div style="width: 44px; height: 44px; background-color: #f3e8ff; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;">
+                                <i class="fa-solid fa-compass-drafting" style="color: #9333ea; font-size: 18px;"></i>
+                            </div>
+                            <div class="fw-bold text-stone-900 mb-1" style="font-size: 13.5px;">Tư Vấn Thiết Kế 3D</div>
+                            <div class="text-muted" style="font-size: 11.5px; line-height: 1.4;">Miễn phí phối cảnh nội thất căn hộ thực tế.</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="card border rounded-4 p-3 bg-white text-center h-100 shadow-xs" style="border-color: #e7e5e4 !important;">
+                            <div style="width: 44px; height: 44px; background-color: #ffe4e6; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;">
+                                <i class="fa-solid fa-store" style="color: #e11d48; font-size: 18px;"></i>
+                            </div>
+                            <div class="fw-bold text-stone-900 mb-1" style="font-size: 13.5px;">Chuỗi Showroom Lớn</div>
+                            <div class="text-muted" style="font-size: 11.5px; line-height: 1.4;">Trải nghiệm thực tế tại HN, ĐN, TP.HCM.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. HỆ THỐNG SHOWROOM CHUỖI FURNIHOME -->
+                <div class="card border rounded-4 p-4 mb-4 bg-white shadow-xs" style="border-color: #e7e5e4 !important;">
+                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                        <div>
+                            <div class="fw-bold fs-5 text-stone-900 d-flex align-items-center gap-2">
+                                <i class="fa-solid fa-users-line" style="color: #ea580c;"></i> Hệ Thống Showroom Chuỗi FurniHome
+                            </div>
+                            <div class="text-muted small" style="font-size: 12.5px;">Đến trực tiếp các showroom để trải nghiệm sản phẩm cao cấp.</div>
+                        </div>
+                        <div class="badge rounded-pill px-3 py-2 fw-semibold" style="background-color: #f3f4f6; color: #4b5563; font-size: 12px;">
+                            Mở cửa: 8:30 - 21:30 hàng ngày
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <!-- Showroom 1: Cầu Giấy -->
+                        <div class="col-md-4">
+                            <div class="p-3 rounded-4 border bg-white h-100 d-flex flex-column justify-content-between" style="border-color: #e7e5e4 !important;">
+                                <div>
+                                    <div class="d-flex align-items-center gap-2 mb-2">
+                                        <span class="badge rounded-pill px-2 py-1 fw-bold" style="background-color: #ffedd5; color: #c2410c; font-size: 11px;">Chi Nhánh 1</span>
+                                        <span class="small fw-semibold" style="color: #16a34a; font-size: 11.5px;">● Đang mở cửa</span>
+                                    </div>
+                                    <div class="fw-bold mb-1 text-stone-900" style="font-size: 13.5px;">FurniHome Grand Showroom Cầu Giấy (Hà Nội)</div>
+                                    <div class="text-muted small mb-2" style="font-size: 11.5px; line-height: 1.4;">
+                                        <i class="fa-solid fa-location-dot text-danger me-1"></i>123 Cầu Giấy, Phường Quan Hoa, Quận Cầu Giấy, Hà Nội
+                                    </div>
+                                </div>
+                                <div class="mt-2 pt-2 border-top d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold" style="color: #ea580c; font-size: 12.5px;"><i class="fa-solid fa-phone me-1"></i>0912.345.678</span>
+                                    <a href="/products" class="btn btn-sm rounded-pill px-3 fw-semibold border" style="font-size: 12px; color: #374151; background: #fff;">Xem Kho Hàng</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Showroom 2: Quận 1 -->
+                        <div class="col-md-4">
+                            <div class="p-3 rounded-4 border bg-white h-100 d-flex flex-column justify-content-between" style="border-color: #e7e5e4 !important;">
+                                <div>
+                                    <div class="d-flex align-items-center gap-2 mb-2">
+                                        <span class="badge rounded-pill px-2 py-1 fw-bold" style="background-color: #ffedd5; color: #c2410c; font-size: 11px;">Chi Nhánh 2</span>
+                                        <span class="small fw-semibold" style="color: #16a34a; font-size: 11.5px;">● Đang mở cửa</span>
+                                    </div>
+                                    <div class="fw-bold mb-1 text-stone-900" style="font-size: 13.5px;">FurniHome Premium Showroom Quận 1 (TP.HCM)</div>
+                                    <div class="text-muted small mb-2" style="font-size: 11.5px; line-height: 1.4;">
+                                        <i class="fa-solid fa-location-dot text-danger me-1"></i>88 Nguyễn Huệ, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh
+                                    </div>
+                                </div>
+                                <div class="mt-2 pt-2 border-top d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold" style="color: #ea580c; font-size: 12.5px;"><i class="fa-solid fa-phone me-1"></i>0922.456.789</span>
+                                    <a href="/products" class="btn btn-sm rounded-pill px-3 fw-semibold border" style="font-size: 12px; color: #374151; background: #fff;">Xem Kho Hàng</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Showroom 3: Đà Nẵng -->
+                        <div class="col-md-4">
+                            <div class="p-3 rounded-4 border bg-white h-100 d-flex flex-column justify-content-between" style="border-color: #e7e5e4 !important;">
+                                <div>
+                                    <div class="d-flex align-items-center gap-2 mb-2">
+                                        <span class="badge rounded-pill px-2 py-1 fw-bold" style="background-color: #ffedd5; color: #c2410c; font-size: 11px;">Chi Nhánh 3</span>
+                                        <span class="small fw-semibold" style="color: #16a34a; font-size: 11.5px;">● Đang mở cửa</span>
+                                    </div>
+                                    <div class="fw-bold mb-1 text-stone-900" style="font-size: 13.5px;">FurniHome Mega Mall Đà Nẵng</div>
+                                    <div class="text-muted small mb-2" style="font-size: 11.5px; line-height: 1.4;">
+                                        <i class="fa-solid fa-location-dot text-danger me-1"></i>255 Nguyễn Văn Linh, Phường Vĩnh Trung, Quận Thanh Khê, Đà Nẵng
+                                    </div>
+                                </div>
+                                <div class="mt-2 pt-2 border-top d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold" style="color: #ea580c; font-size: 12.5px;"><i class="fa-solid fa-phone me-1"></i>0934.567.890</span>
+                                    <a href="/products" class="btn btn-sm rounded-pill px-3 fw-semibold border" style="font-size: 12px; color: #374151; background: #fff;">Xem Kho Hàng</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. KHỐI DANH MỤC 1: NỘI THẤT PHÒNG KHÁCH (Chuẩn 100% Ảnh 2) -->
+                <div class="mb-5">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <div class="fw-bold fs-5 text-stone-900 d-flex align-items-center gap-2">
+                                <i class="fa-solid fa-couch" style="color: #ea580c;"></i> Nội Thất Phòng Khách
+                            </div>
+                            <div class="text-muted small" style="font-size: 12.5px;">Sofa da Ý cao cấp, bàn trà mặt đá phiến, kệ tivi gỗ sồi, ghế tập bành thư giãn</div>
+                        </div>
+                        <a href="/products?categoryId=1" class="small fw-bold text-decoration-none" style="color: #ea580c; font-size: 13px;">
+                            Xem tất cả &gt;
+                        </a>
+                    </div>
+
+                    <div class="row g-3">
+                        <!-- Card 1: Ghế Sofa Góc Chữ L -->
+                        <div class="col-6 col-md-3">
+                            <div class="card h-100 border rounded-4 overflow-hidden shadow-xs bg-white" style="border-color: #e7e5e4 !important;">
+                                <div class="position-relative" style="background-color: #f5f5f4; height: 185px;">
+                                    <span class="position-absolute top-0 start-0 m-2 px-2 py-1 fw-bold text-white rounded-2" style="background-color: #1c1917; font-size: 10px; z-index: 2;">CHÍNH HÃNG</span>
+                                    <span class="position-absolute top-0 end-0 m-2 px-2 py-1 fw-bold text-white rounded-2" style="background-color: #dc2626; font-size: 10px; z-index: 2;">-30%</span>
+                                    <img src="https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=500" class="w-100 h-100" style="object-fit: cover;" alt="Ghế Sofa Góc Chữ L">
+                                </div>
+                                <div class="p-3 d-flex flex-column flex-grow-1">
+                                    <div class="mb-2">
+                                        <span class="badge rounded-pill px-2 py-1 fw-semibold d-inline-flex align-items-center gap-1" style="background-color: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; font-size: 10.5px;">
+                                            <i class="fa-solid fa-store"></i> FurniHome Mega Mall Đà ...
+                                        </span>
+                                    </div>
+                                    <div class="fw-bold text-stone-900 mb-2" style="font-size: 13px; line-height: 1.35; height: 40px; line-height: 20px; overflow: hidden;" title="Ghế Sofa Góc Chữ L Bọc Vải Bỉ Chống Thấm Cao Cấp">
+                                        Ghế Sofa Góc Chữ L Bọc Vải Bỉ Chống Thấm Ca...
+                                    </div>
+                                    <div class="mt-auto">
+                                        <div class="d-flex align-items-baseline gap-2 mb-3">
+                                            <span class="fw-extrabold" style="color: #ea580c; font-size: 16px;">40.500.000 đ</span>
+                                            <span class="text-muted text-decoration-line-through small" style="font-size: 11.5px;">57.900.000 đ</span>
+                                        </div>
+                                        <div class="d-flex gap-2">
+                                            <a href="/products" class="btn btn-sm rounded-pill fw-semibold w-50 py-1" style="background-color: #f3f4f6; color: #1c1917; font-size: 12px; border: none;">Chi Tiết</a>
+                                            <a href="/cart" class="btn btn-sm rounded-pill fw-semibold w-50 py-1 text-white d-flex align-items-center justify-content-center gap-1" style="background-color: #1c1917; font-size: 12px; border: none;">
+                                                <i class="fa-solid fa-cart-shopping" style="font-size: 11px;"></i> Chọn Mua
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Tủ Rượu Phòng Khách -->
+                        <div class="col-6 col-md-3">
+                            <div class="card h-100 border rounded-4 overflow-hidden shadow-xs bg-white" style="border-color: #e7e5e4 !important;">
+                                <div class="position-relative" style="background-color: #f5f5f4; height: 185px;">
+                                    <span class="position-absolute top-0 start-0 m-2 px-2 py-1 fw-bold text-white rounded-2" style="background-color: #1c1917; font-size: 10px; z-index: 2;">CHÍNH HÃNG</span>
+                                    <span class="position-absolute top-0 end-0 m-2 px-2 py-1 fw-bold text-white rounded-2" style="background-color: #dc2626; font-size: 10px; z-index: 2;">-30%</span>
+                                    <img src="https://images.unsplash.com/photo-1594026112284-02bb6f3352fe?w=500" class="w-100 h-100" style="object-fit: cover;" alt="Tủ Rượu Phòng Khách">
+                                </div>
+                                <div class="p-3 d-flex flex-column flex-grow-1">
+                                    <div class="mb-2">
+                                        <span class="badge rounded-pill px-2 py-1 fw-semibold d-inline-flex align-items-center gap-1" style="background-color: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; font-size: 10.5px;">
+                                            <i class="fa-solid fa-store"></i> FurniHome Premium Quận...
+                                        </span>
+                                    </div>
+                                    <div class="fw-bold text-stone-900 mb-2" style="font-size: 13px; line-height: 1.35; height: 40px; line-height: 20px; overflow: hidden;" title="Tủ Rượu Phòng Khách Cánh Kính Cường Lực Sang Trọng">
+                                        Tủ Rượu Phòng Khách Cánh Kính Cường Lực...
+                                    </div>
+                                    <div class="mt-auto">
+                                        <div class="d-flex align-items-baseline gap-2 mb-3">
+                                            <span class="fw-extrabold" style="color: #ea580c; font-size: 16px;">39.300.000 đ</span>
+                                            <span class="text-muted text-decoration-line-through small" style="font-size: 11.5px;">56.100.000 đ</span>
+                                        </div>
+                                        <div class="d-flex gap-2">
+                                            <a href="/products" class="btn btn-sm rounded-pill fw-semibold w-50 py-1" style="background-color: #f3f4f6; color: #1c1917; font-size: 12px; border: none;">Chi Tiết</a>
+                                            <a href="/cart" class="btn btn-sm rounded-pill fw-semibold w-50 py-1 text-white d-flex align-items-center justify-content-center gap-1" style="background-color: #1c1917; font-size: 12px; border: none;">
+                                                <i class="fa-solid fa-cart-shopping" style="font-size: 11px;"></i> Chọn Mua
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Ghế Thư Giãn Đọc Sách -->
+                        <div class="col-6 col-md-3">
+                            <div class="card h-100 border rounded-4 overflow-hidden shadow-xs bg-white" style="border-color: #e7e5e4 !important;">
+                                <div class="position-relative" style="background-color: #f5f5f4; height: 185px;">
+                                    <span class="position-absolute top-0 start-0 m-2 px-2 py-1 fw-bold text-white rounded-2" style="background-color: #1c1917; font-size: 10px; z-index: 2;">CHÍNH HÃNG</span>
+                                    <span class="position-absolute top-0 end-0 m-2 px-2 py-1 fw-bold text-white rounded-2" style="background-color: #dc2626; font-size: 10px; z-index: 2;">-30%</span>
+                                    <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=500" class="w-100 h-100" style="object-fit: cover;" alt="Ghế Thư Giãn Đọc Sách">
+                                </div>
+                                <div class="p-3 d-flex flex-column flex-grow-1">
+                                    <div class="mb-2">
+                                        <span class="badge rounded-pill px-2 py-1 fw-semibold d-inline-flex align-items-center gap-1" style="background-color: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; font-size: 10.5px;">
+                                            <i class="fa-solid fa-store"></i> FurniHome Grand Cầu Giấ...
+                                        </span>
+                                    </div>
+                                    <div class="fw-bold text-stone-900 mb-2" style="font-size: 13px; line-height: 1.35; height: 40px; line-height: 20px; overflow: hidden;" title="Ghế Thư Giãn Đọc Sách Bọc Vải Nỉ Lông Cừu Cao Cấp">
+                                        Ghế Thư Giãn Đọc Sách Bọc Vải Nỉ Lông Cừu...
+                                    </div>
+                                    <div class="mt-auto">
+                                        <div class="d-flex align-items-baseline gap-2 mb-3">
+                                            <span class="fw-extrabold" style="color: #ea580c; font-size: 16px;">38.100.000 đ</span>
+                                            <span class="text-muted text-decoration-line-through small" style="font-size: 11.5px;">54.400.000 đ</span>
+                                        </div>
+                                        <div class="d-flex gap-2">
+                                            <a href="/products" class="btn btn-sm rounded-pill fw-semibold w-50 py-1" style="background-color: #f3f4f6; color: #1c1917; font-size: 12px; border: none;">Chi Tiết</a>
+                                            <a href="/cart" class="btn btn-sm rounded-pill fw-semibold w-50 py-1 text-white d-flex align-items-center justify-content-center gap-1" style="background-color: #1c1917; font-size: 12px; border: none;">
+                                                <i class="fa-solid fa-cart-shopping" style="font-size: 11px;"></i> Chọn Mua
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 4: Kệ Tivi Gỗ Sồi Tự Nhiên -->
+                        <div class="col-6 col-md-3">
+                            <div class="card h-100 border rounded-4 overflow-hidden shadow-xs bg-white" style="border-color: #e7e5e4 !important;">
+                                <div class="position-relative" style="background-color: #f5f5f4; height: 185px;">
+                                    <span class="position-absolute top-0 start-0 m-2 px-2 py-1 fw-bold text-white rounded-2" style="background-color: #1c1917; font-size: 10px; z-index: 2;">CHÍNH HÃNG</span>
+                                    <span class="position-absolute top-0 end-0 m-2 px-2 py-1 fw-bold text-white rounded-2" style="background-color: #dc2626; font-size: 10px; z-index: 2;">-30%</span>
+                                    <img src="https://images.unsplash.com/photo-1595428774223-ef52624120d2?w=500" class="w-100 h-100" style="object-fit: cover;" alt="Kệ Tivi Gỗ Sồi Tự Nhiên">
+                                </div>
+                                <div class="p-3 d-flex flex-column flex-grow-1">
+                                    <div class="mb-2">
+                                        <span class="badge rounded-pill px-2 py-1 fw-semibold d-inline-flex align-items-center gap-1" style="background-color: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; font-size: 10.5px;">
+                                            <i class="fa-solid fa-store"></i> FurniHome Mega Mall Đà ...
+                                        </span>
+                                    </div>
+                                    <div class="fw-bold text-stone-900 mb-2" style="font-size: 13px; line-height: 1.35; height: 40px; line-height: 20px; overflow: hidden;" title="Kệ Tivi Gỗ Sồi Tự Nhiên Scandinavian 2m">
+                                        Kệ Tivi Gỗ Sồi Tự Nhiên Scandinavian 2m
+                                    </div>
+                                    <div class="mt-auto">
+                                        <div class="d-flex align-items-baseline gap-2 mb-3">
+                                            <span class="fw-extrabold" style="color: #ea580c; font-size: 16px;">38.900.000 đ</span>
+                                            <span class="text-muted text-decoration-line-through small" style="font-size: 11.5px;">55.500.000 đ</span>
+                                        </div>
+                                        <div class="d-flex gap-2">
+                                            <a href="/products" class="btn btn-sm rounded-pill fw-semibold w-50 py-1" style="background-color: #f3f4f6; color: #1c1917; font-size: 12px; border: none;">Chi Tiết</a>
+                                            <a href="/cart" class="btn btn-sm rounded-pill fw-semibold w-50 py-1 text-white d-flex align-items-center justify-content-center gap-1" style="background-color: #1c1917; font-size: 12px; border: none;">
+                                                <i class="fa-solid fa-cart-shopping" style="font-size: 11px;"></i> Chọn Mua
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. KHỐI DANH MỤC 2: THIẾT BỊ GIA DỤNG NHÀ BẾP (Chuẩn 100% Ảnh 2) -->
+                <div class="mb-5">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <div class="fw-bold fs-5 text-stone-900 d-flex align-items-center gap-2">
+                                <i class="fa-solid fa-kitchen-set" style="color: #ea580c;"></i> Thiết Bị Gia Dụng Nhà Bếp
+                            </div>
+                            <div class="text-muted small" style="font-size: 12.5px;">Nồi chiên không dầu tích lớn, bếp từ đôi Inverter, máy rửa bát tự động, lò vi sóng đối lưu</div>
+                        </div>
+                        <a href="/products?categoryId=4" class="small fw-bold text-decoration-none" style="color: #ea580c; font-size: 13px;">
+                            Xem tất cả &gt;
+                        </a>
+                    </div>
+
+                    <div class="row g-3">
+                        <!-- Card 1: Máy Pha Cà Phê -->
+                        <div class="col-6 col-md-3">
+                            <div class="card h-100 border rounded-4 overflow-hidden shadow-xs bg-white" style="border-color: #e7e5e4 !important;">
+                                <div class="position-relative" style="background-color: #f5f5f4; height: 185px;">
+                                    <span class="position-absolute top-0 start-0 m-2 px-2 py-1 fw-bold text-white rounded-2" style="background-color: #1c1917; font-size: 10px; z-index: 2;">GIA DỤNG</span>
+                                    <span class="position-absolute top-0 end-0 m-2 px-2 py-1 fw-bold text-white rounded-2" style="background-color: #dc2626; font-size: 10px; z-index: 2;">-30%</span>
+                                    <img src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=500" class="w-100 h-100" style="object-fit: cover;" alt="Máy Pha Cà Phê">
+                                </div>
+                                <div class="p-3 d-flex flex-column flex-grow-1">
+                                    <div class="mb-2">
+                                        <span class="badge rounded-pill px-2 py-1 fw-semibold d-inline-flex align-items-center gap-1" style="background-color: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; font-size: 10.5px;">
+                                            <i class="fa-solid fa-store"></i> FurniHome Mega Mall Đà ...
+                                        </span>
+                                    </div>
+                                    <div class="fw-bold text-stone-900 mb-2" style="font-size: 13px; line-height: 1.35; height: 40px; line-height: 20px; overflow: hidden;" title="Máy Pha Cà Phê Tự Động Inverter Đa Chức Năng">
+                                        Máy Pha Cà Phê Tự Động Inverter Đa Chức Năng
+                                    </div>
+                                    <div class="mt-auto">
+                                        <div class="d-flex align-items-baseline gap-2 mb-3">
+                                            <span class="fw-extrabold" style="color: #ea580c; font-size: 16px;">18.500.000 đ</span>
+                                            <span class="text-muted text-decoration-line-through small" style="font-size: 11.5px;">26.400.000 đ</span>
+                                        </div>
+                                        <div class="d-flex gap-2">
+                                            <a href="/products" class="btn btn-sm rounded-pill fw-semibold w-50 py-1" style="background-color: #f3f4f6; color: #1c1917; font-size: 12px; border: none;">Chi Tiết</a>
+                                            <a href="/cart" class="btn btn-sm rounded-pill fw-semibold w-50 py-1 text-white d-flex align-items-center justify-content-center gap-1" style="background-color: #1c1917; font-size: 12px; border: none;">
+                                                <i class="fa-solid fa-cart-shopping" style="font-size: 11px;"></i> Chọn Mua
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Máy Làm Sữa Hạt -->
+                        <div class="col-6 col-md-3">
+                            <div class="card h-100 border rounded-4 overflow-hidden shadow-xs bg-white" style="border-color: #e7e5e4 !important;">
+                                <div class="position-relative d-flex align-items-center justify-content-center" style="background-color: #1c1917; height: 185px;">
+                                    <span class="position-absolute top-0 start-0 m-2 px-2 py-1 fw-bold text-white rounded-2" style="background-color: #1c1917; font-size: 10px; z-index: 2; border: 1px solid #444;">GIA DỤNG</span>
+                                    <span class="position-absolute top-0 end-0 m-2 px-2 py-1 fw-bold text-white rounded-2" style="background-color: #dc2626; font-size: 10px; z-index: 2;">-30%</span>
+                                    <div class="text-center text-white p-3">
+                                        <div class="fw-extrabold fs-4" style="letter-spacing: -0.5px; font-family: 'Outfit', sans-serif;">FurniHome</div>
+                                    </div>
+                                </div>
+                                <div class="p-3 d-flex flex-column flex-grow-1">
+                                    <div class="mb-2">
+                                        <span class="badge rounded-pill px-2 py-1 fw-semibold d-inline-flex align-items-center gap-1" style="background-color: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; font-size: 10.5px;">
+                                            <i class="fa-solid fa-store"></i> FurniHome Premium Quận...
+                                        </span>
+                                    </div>
+                                    <div class="fw-bold text-stone-900 mb-2" style="font-size: 13px; line-height: 1.35; height: 40px; line-height: 20px; overflow: hidden;" title="Máy Làm Sữa Hạt & Sinh Tố Đa Năng Thông Minh">
+                                        Máy Làm Sữa Hạt &amp; Sinh Tố Đa Năng Thông Minh
+                                    </div>
+                                    <div class="mt-auto">
+                                        <div class="d-flex align-items-baseline gap-2 mb-3">
+                                            <span class="fw-extrabold" style="color: #ea580c; font-size: 16px;">12.400.000 đ</span>
+                                            <span class="text-muted text-decoration-line-through small" style="font-size: 11.5px;">17.700.000 đ</span>
+                                        </div>
+                                        <div class="d-flex gap-2">
+                                            <a href="/products" class="btn btn-sm rounded-pill fw-semibold w-50 py-1" style="background-color: #f3f4f6; color: #1c1917; font-size: 12px; border: none;">Chi Tiết</a>
+                                            <a href="/cart" class="btn btn-sm rounded-pill fw-semibold w-50 py-1 text-white d-flex align-items-center justify-content-center gap-1" style="background-color: #1c1917; font-size: 12px; border: none;">
+                                                <i class="fa-solid fa-cart-shopping" style="font-size: 11px;"></i> Chọn Mua
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Lò Vi Sóng Đối Lưu -->
+                        <div class="col-6 col-md-3">
+                            <div class="card h-100 border rounded-4 overflow-hidden shadow-xs bg-white" style="border-color: #e7e5e4 !important;">
+                                <div class="position-relative" style="background-color: #f5f5f4; height: 185px;">
+                                    <span class="position-absolute top-0 start-0 m-2 px-2 py-1 fw-bold text-white rounded-2" style="background-color: #1c1917; font-size: 10px; z-index: 2;">GIA DỤNG</span>
+                                    <span class="position-absolute top-0 end-0 m-2 px-2 py-1 fw-bold text-white rounded-2" style="background-color: #dc2626; font-size: 10px; z-index: 2;">-30%</span>
+                                    <img src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=500" class="w-100 h-100" style="object-fit: cover;" alt="Lò Vi Sóng Đối Lưu">
+                                </div>
+                                <div class="p-3 d-flex flex-column flex-grow-1">
+                                    <div class="mb-2">
+                                        <span class="badge rounded-pill px-2 py-1 fw-semibold d-inline-flex align-items-center gap-1" style="background-color: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; font-size: 10.5px;">
+                                            <i class="fa-solid fa-store"></i> FurniHome Grand Cầu Giấ...
+                                        </span>
+                                    </div>
+                                    <div class="fw-bold text-stone-900 mb-2" style="font-size: 13px; line-height: 1.35; height: 40px; line-height: 20px; overflow: hidden;" title="Lò Vi Sóng Đối Lưu Tích Hợp Nướng Điện Tử">
+                                        Lò Vi Sóng Đối Lưu Tích Hợp Nướng Điện Tử
+                                    </div>
+                                    <div class="mt-auto">
+                                        <div class="d-flex align-items-baseline gap-2 mb-3">
+                                            <span class="fw-extrabold" style="color: #ea580c; font-size: 16px;">15.600.000 đ</span>
+                                            <span class="text-muted text-decoration-line-through small" style="font-size: 11.5px;">22.300.000 đ</span>
+                                        </div>
+                                        <div class="d-flex gap-2">
+                                            <a href="/products" class="btn btn-sm rounded-pill fw-semibold w-50 py-1" style="background-color: #f3f4f6; color: #1c1917; font-size: 12px; border: none;">Chi Tiết</a>
+                                            <a href="/cart" class="btn btn-sm rounded-pill fw-semibold w-50 py-1 text-white d-flex align-items-center justify-content-center gap-1" style="background-color: #1c1917; font-size: 12px; border: none;">
+                                                <i class="fa-solid fa-cart-shopping" style="font-size: 11px;"></i> Chọn Mua
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 4: Robot Hút Bụi Lau Nhà -->
+                        <div class="col-6 col-md-3">
+                            <div class="card h-100 border rounded-4 overflow-hidden shadow-xs bg-white" style="border-color: #e7e5e4 !important;">
+                                <div class="position-relative" style="background-color: #f5f5f4; height: 185px;">
+                                    <span class="position-absolute top-0 start-0 m-2 px-2 py-1 fw-bold text-white rounded-2" style="background-color: #1c1917; font-size: 10px; z-index: 2;">SMARTHOME</span>
+                                    <span class="position-absolute top-0 end-0 m-2 px-2 py-1 fw-bold text-white rounded-2" style="background-color: #dc2626; font-size: 10px; z-index: 2;">-30%</span>
+                                    <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=500" class="w-100 h-100" style="object-fit: cover;" alt="Robot Hút Bụi Lau Nhà">
+                                </div>
+                                <div class="p-3 d-flex flex-column flex-grow-1">
+                                    <div class="mb-2">
+                                        <span class="badge rounded-pill px-2 py-1 fw-semibold d-inline-flex align-items-center gap-1" style="background-color: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; font-size: 10.5px;">
+                                            <i class="fa-solid fa-store"></i> FurniHome Mega Mall Đà ...
+                                        </span>
+                                    </div>
+                                    <div class="fw-bold text-stone-900 mb-2" style="font-size: 13px; line-height: 1.35; height: 40px; line-height: 20px; overflow: hidden;" title="Robot Hút Bụi Lau Nhà Lidar Tự Động Giặt Giẻ">
+                                        Robot Hút Bụi Lau Nhà Lidar Tự Động Giặt Giẻ
+                                    </div>
+                                    <div class="mt-auto">
+                                        <div class="d-flex align-items-baseline gap-2 mb-3">
+                                            <span class="fw-extrabold" style="color: #ea580c; font-size: 16px;">16.800.000 đ</span>
+                                            <span class="text-muted text-decoration-line-through small" style="font-size: 11.5px;">24.000.000 đ</span>
+                                        </div>
+                                        <div class="d-flex gap-2">
+                                            <a href="/products" class="btn btn-sm rounded-pill fw-semibold w-50 py-1" style="background-color: #f3f4f6; color: #1c1917; font-size: 12px; border: none;">Chi Tiết</a>
+                                            <a href="/cart" class="btn btn-sm rounded-pill fw-semibold w-50 py-1 text-white d-flex align-items-center justify-content-center gap-1" style="background-color: #1c1917; font-size: 12px; border: none;">
+                                                <i class="fa-solid fa-cart-shopping" style="font-size: 11px;"></i> Chọn Mua
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <div th:replace="~{layout/main :: footer}"></div>
+</body>
+</html>

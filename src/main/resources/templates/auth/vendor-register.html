@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Đăng Ký Mở Chi Nhánh / Showroom - FurniHome')}"></head>
+<body>
+    <div th:replace="~{layout/main :: navbar}"></div>
+    <div th:replace="~{layout/main :: alerts}"></div>
+
+    <div class="container main-content mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-7">
+                <div class="card border-0 shadow-lg rounded-4 p-4 bg-white">
+                    <div class="text-center mb-4">
+                        <i class="fa-solid fa-couch text-warning display-4 mb-2"></i>
+                        <h3 class="fw-bold text-stone-900">Đăng Ký Mở Showroom / Chi Nhánh Chuỗi FurniHome</h3>
+                        <p class="text-stone-500 small">Gia nhập hệ thống chuỗi siêu thị Nội Thất &amp; Thiết Bị Gia Dụng hàng đầu Việt Nam</p>
+                    </div>
+
+                    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+                    <form th:action="@{/vendor-register}" th:object="${vendor}" method="post">
+                        <h5 class="fw-bold text-primary mb-3 border-bottom pb-2"><i class="fa-solid fa-user-tie me-2"></i>Thông Tin Quản Lý Chi Nhánh</h5>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Tên đăng nhập *</label>
+                                <input type="text" th:field="*{username}" class="form-control" placeholder="Tên đăng nhập quản lý" required>
+                                <div class="text-danger small" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Mật khẩu *</label>
+                                <input type="password" th:field="*{password}" class="form-control" placeholder="Mật khẩu" required>
+                                <div class="text-danger small" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Họ và tên người phụ trách *</label>
+                            <input type="text" th:field="*{fullName}" class="form-control" placeholder="Ví dụ: Nguyễn Văn A" required>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Email liên hệ *</label>
+                                <input type="email" th:field="*{email}" class="form-control" placeholder="chinhanh@furnihome.vn" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Số điện thoại hotline chi nhánh *</label>
+                                <input type="text" th:field="*{phone}" class="form-control" placeholder="0912345678" required>
+                            </div>
+                        </div>
+
+                        <h5 class="fw-bold text-primary mb-3 border-bottom pb-2 mt-4"><i class="fa-solid fa-store me-2"></i>Thông Tin Showroom Trưng Bày</h5>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Tên Showroom / Chi Nhánh *</label>
+                            <input type="text" th:field="*{shopName}" class="form-control" placeholder="Ví dụ: FurniHome Showroom Ba Đình" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Mô tả diện tích &amp; các dòng sản phẩm trưng bày</label>
+                            <textarea th:field="*{shopDescription}" class="form-control" rows="3" placeholder="Ví dụ: Showroom 1.500m2 trưng bày sofa da, giường tủ và thiết bị nhà bếp Bosch..."></textarea>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Địa chỉ showroom *</label>
+                            <input type="text" th:field="*{shopAddress}" class="form-control" placeholder="Số nhà, Tên đường, Quận/Huyện, Tỉnh/Thành phố" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill fw-bold mb-3 shadow-sm">
+                            <i class="fa-solid fa-paper-plane me-2"></i>Gửi Đơn Đăng Ký Mở Showroom
+                        </button>
+                    </form>
+
+                    <div class="text-center">
+                        <p class="mb-0 text-muted">Đã có tài khoản quản lý? <a href="/login" class="text-primary text-decoration-none fw-bold">Đăng nhập</a></p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{layout/main :: footer}"></div>
+</body>
+</html>

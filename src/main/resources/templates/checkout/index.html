@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Xác Nhận Đặt Hàng & Thanh Toán')}"></head>
+<body>
+    <div th:replace="~{layout/main :: navbar}"></div>
+    <div th:replace="~{layout/main :: alerts}"></div>
+
+    <div class="container main-content mt-5">
+        <h3 class="fw-bold mb-4"><i class="fa-solid fa-truck-fast me-2 text-primary"></i>Xác Nhận Đơn Hàng & Thanh Toán</h3>
+
+        <div class="row g-4">
+            <!-- Left Side: Shipping & Payment Information -->
+            <div class="col-lg-7">
+                <form id="checkoutForm" action="/checkout/process" method="post">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                        <h5 class="fw-bold mb-3 text-primary"><i class="fa-solid fa-location-dot me-2"></i>1. Thông Tin Nhận Hàng</h5>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Họ và tên người nhận *</label>
+                            <input type="text" name="recipientName" class="form-control" th:value="${user.fullName}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Số điện thoại nhận hàng *</label>
+                            <input type="text" name="phone" class="form-control" th:value="${user.phone}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Địa chỉ giao hàng chi tiết *</label>
+                            <input type="text" name="address" class="form-control" placeholder="Số nhà, Tên đường, Phường/Xã, Quận/Huyện, Tỉnh/TP" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Ghi chú giao hàng</label>
+                            <textarea name="note" class="form-control" rows="2" placeholder="Ghi chú thêm về thời gian nhận hàng hoặc hướng dẫn giao hàng..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                        <h5 class="fw-bold mb-3 text-success"><i class="fa-solid fa-credit-card me-2"></i>2. Phương Thức Thanh Toán</h5>
+                        
+                        <div class="form-check p-3 border rounded-3 mb-2 bg-light">
+                            <input class="form-check-input" type="radio" name="paymentMethod" id="cod" value="COD" checked>
+                            <label class="form-check-input-label fw-bold ms-2" for="cod">
+                                <i class="fa-solid fa-money-bill-wave text-success me-2"></i>Thanh toán khi nhận hàng (COD)
+                            </label>
+                            <div class="small text-muted ms-4">Thanh toán bằng tiền mặt trực tiếp cho nhân viên giao hàng khi nhận sản phẩm.</div>
+                        </div>
+
+                        <div class="form-check p-3 border rounded-3 bg-light">
+                            <input class="form-check-input" type="radio" name="paymentMethod" id="vnpay" value="VNPAY">
+                            <label class="form-check-input-label fw-bold ms-2" for="vnpay">
+                                <i class="fa-solid fa-qrcode text-primary me-2"></i>Chuyển khoản Ngân hàng / Quét mã QR VNPay / MOMO
+                            </label>
+                            <div class="small text-muted ms-4">Quét mã QR qua ứng dụng ngân hàng hoặc ví điện tử an toàn và nhanh chóng.</div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Right Side: Voucher & Order Summary Breakdown -->
+            <div class="col-lg-5">
+                <!-- Voucher Selection Block -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                    <h5 class="fw-bold mb-3 text-warning"><i class="fa-solid fa-ticket me-2"></i>Mã Giảm Giá / Voucher</h5>
+                    
+                    <!-- Form input voucher code -->
+                    <form action="/checkout/apply-voucher" method="post" class="mb-3">
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="fa-solid fa-tag text-warning"></i></span>
+                            <input type="text" name="voucherCode" class="form-control" placeholder="Nhập mã voucher..." 
+                                   th:value="${appliedVoucher != null ? appliedVoucher.code : ''}" style="text-transform: uppercase;">
+                            <button type="submit" class="btn btn-warning fw-bold px-3">Áp Dụng</button>
+                        </div>
+                    </form>
+
+                    <!-- Applied Voucher Status -->
+                    <div th:if="${appliedVoucher != null}" class="p-3 bg-success bg-opacity-10 border border-success rounded-3 d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <div class="fw-bold text-success"><i class="fa-solid fa-circle-check me-1"></i>Đã áp dụng: <span th:text="${appliedVoucher.code}">CODE</span></div>
+                            <div class="small text-muted" th:text="${appliedVoucher.name}">Voucher name</div>
+                            <div class="small text-danger fw-bold">Giảm: -<span th:text="${#numbers.formatDecimal(discountAmount, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'">0</span></div>
+                        </div>
+                        <form action="/checkout/remove-voucher" method="post">
+                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle p-2" title="Hủy mã"><i class="fa-solid fa-xmark"></i></button>
+                        </form>
+                    </div>
+
+                    <!-- Available Vouchers List -->
+                    <div th:if="${availableVouchers != null and !availableVouchers.isEmpty()}">
+                        <p class="small text-muted fw-bold mb-2">Voucher có sẵn dành cho bạn:</p>
+                        <div class="d-flex flex-column gap-2" style="max-height: 220px; overflow-y: auto;">
+                            <div th:each="v : ${availableVouchers}" class="p-2 border rounded-3 bg-light d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="badge bg-warning text-dark me-1" th:text="${v.code}">CODE</span>
+                                    <span class="small fw-bold text-dark" th:text="${v.name}">Name</span>
+                                    <div class="small text-muted" th:text="${v.description}">Description</div>
+                                </div>
+                                <form action="/checkout/apply-voucher" method="post">
+                                    <input type="hidden" name="voucherCode" th:value="${v.code}">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill px-3"
+                                            th:disabled="${appliedVoucher != null and appliedVoucher.code == v.code}">
+                                        <span th:text="${appliedVoucher != null and appliedVoucher.code == v.code ? 'Đã dùng' : 'Dùng'}">Dùng</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white sticky-top" style="top: 90px;">
+                    <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-receipt me-2"></i>Chi Tiết Đơn Hàng</h5>
+                    
+                    <div th:each="entry : ${cart.itemsGroupedByShop}" class="mb-3 border-bottom pb-2">
+                        <div class="fw-bold text-primary mb-2">
+                            <i class="fa-solid fa-store me-1"></i><span th:text="${entry.key.name}">Shop Name</span>
+                        </div>
+                        <div th:each="item : ${entry.value}" class="d-flex justify-content-between align-items-center mb-2 ms-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <img th:src="${item.product.imageUrl}" class="rounded-2" style="width: 35px; height: 35px; object-fit: cover;" alt="Product">
+                                <div>
+                                    <div class="small fw-bold text-truncate" style="max-width: 170px;" th:text="${item.product.name}">Product</div>
+                                    <small class="text-muted">x<span th:text="${item.quantity}">1</span></small>
+                                </div>
+                            </div>
+                            <span class="fw-bold text-secondary small" th:text="${#numbers.formatDecimal(item.subtotal, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'">0</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Tổng tiền hàng:</span>
+                        <span class="fw-bold" th:text="${#numbers.formatDecimal(cart.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'">0</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Giảm giá (Voucher):</span>
+                        <span class="fw-bold text-success" th:text="'-' + ${#numbers.formatDecimal(discountAmount, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'">-0 VNĐ</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Phí vận chuyển:</span>
+                        <span class="text-success fw-bold">MIỄN PHÍ</span>
+                    </div>
+
+                    <hr>
+                    <div class="d-flex justify-content-between mb-4 fs-5">
+                        <span class="fw-bold">Tổng thanh toán:</span>
+                        <span class="text-danger fw-bold" th:text="${#numbers.formatDecimal(finalAmount, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'">0 VNĐ</span>
+                    </div>
+
+                    <button type="button" onclick="document.getElementById('checkoutForm').submit();" class="btn btn-success btn-lg w-100 rounded-pill fw-bold shadow-sm">
+                        <i class="fa-solid fa-check-circle me-2"></i>Xác Nhận & Đặt Hàng
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{layout/main :: footer}"></div>
+</body>
+</html>

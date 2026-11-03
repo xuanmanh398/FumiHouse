@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' - ' + (${siteSetting != null ? siteSetting.siteName : 'FurniHome - Chuỗi Nội Thất & Thiết Bị Gia Dụng'})">FurniHome - Chuỗi Nội Thất & Thiết Bị Gia Dụng</title>
+    <!-- Google Fonts Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS (Dual CDNs for maximum reliability) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome 6 Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Warm Amber Wood & Sleek Slate Interior Palette */
+            --primary-color: #ea580c;
+            --primary-hover: #c2410c;
+            --primary-light: #fff7ed;
+            --primary-gradient: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            --hero-bg: #281e18;
+            --bg-body: #faf8f5;
+            --card-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+            --card-hover-shadow: 0 10px 24px rgba(234, 88, 12, 0.12);
+            --border-radius: 16px;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: #292524;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1, h2, h3, h4, .navbar-brand-title {
+            font-family: 'Outfit', 'Inter', sans-serif;
+        }
+
+        .main-content {
+            flex: 1;
+        }
+
+        /* Top Announcement Bar */
+        .top-announce-bar {
+            background: #141414;
+            color: #ffffff;
+            font-size: 0.8rem;
+            padding: 7px 0;
+            border-bottom: 1px solid #262626;
+        }
+
+        /* Navbar UI */
+        .navbar-custom {
+            background-color: #ffffff !important;
+            border-bottom: 1px solid #f0f0f0;
+            padding: 10px 0;
+        }
+
+        .navbar-brand-title {
+            font-weight: 800;
+            color: #1c1917 !important;
+            letter-spacing: -0.5px;
+            font-size: 1.45rem;
+            line-height: 1.1;
+        }
+
+        .brand-subtitle {
+            font-size: 9.5px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #ea580c;
+            text-transform: uppercase;
+        }
+
+        .search-pill-container {
+            background-color: #f3f4f6;
+            border-radius: 50rem;
+            padding: 3px 4px 3px 18px;
+            border: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        .search-pill-input {
+            border: none !important;
+            background: transparent !important;
+            padding-left: 0;
+            font-size: 13.5px;
+            color: #374151;
+        }
+        .search-pill-input:focus {
+            box-shadow: none !important;
+            outline: none !important;
+        }
+        .search-pill-btn {
+            border-radius: 50rem !important;
+            padding: 6px 18px !important;
+            background-color: #ea580c !important;
+            border: none !important;
+            color: #ffffff !important;
+            font-weight: 600;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+        .search-pill-btn:hover {
+            background-color: #c2410c !important;
+        }
+
+        /* Checkbox & Radio Styling */
+        .form-check-input:checked {
+            background-color: var(--primary-color) !important;
+            border-color: var(--primary-color) !important;
+        }
+
+        /* Card Modern Design */
+        .card-product {
+            transition: all 0.25s ease-in-out;
+            border: 1px solid #e7e5e4;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            background: #ffffff;
+        }
+
+        .card-product:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--card-hover-shadow);
+            border-color: #fde68a;
+        }
+
+        .product-img {
+            height: 210px;
+            object-fit: cover;
+            width: 100%;
+            transition: transform 0.4s ease;
+        }
+
+        .card-product:hover .product-img {
+            transform: scale(1.04);
+        }
+
+        .product-img-wrapper {
+            position: relative;
+            overflow: hidden;
+            background-color: #f5f5f4;
+        }
+
+        /* Shop Badge & Product Title Formatting (Anti-clipping) */
+        .shop-badge {
+            background: #fff7ed !important;
+            color: #c2410c !important;
+            border: 1px solid #fed7aa !important;
+            font-size: 11px !important;
+            font-weight: 600 !important;
+            padding: 3px 8px !important;
+            border-radius: 9999px !important;
+            display: inline-block !important;
+            max-width: 100% !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            vertical-align: middle !important;
+        }
+
+        .product-name, .card-product .card-title {
+            font-size: 13.5px !important;
+            font-weight: 700 !important;
+            line-height: 20px !important;
+            height: 40px !important;
+            min-height: 40px !important;
+            max-height: 40px !important;
+            display: -webkit-box !important;
+            -webkit-line-clamp: 2 !important;
+            -webkit-box-orient: vertical !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            word-break: break-word !important;
+            margin-bottom: 8px !important;
+            color: #1c1917 !important;
+        }
+
+        .price-text {
+            color: var(--primary-color);
+            font-weight: 800;
+            font-size: 1.15rem;
+        }
+
+        /* Category Card Hover */
+        .category-card {
+            transition: all 0.25s ease;
+            border-radius: var(--border-radius);
+            border: 1px solid #e7e5e4;
+            overflow: hidden;
+            background: #ffffff;
+        }
+        .category-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(180, 83, 9, 0.15);
+            border-color: var(--primary-color);
+        }
+
+        /* Buttons */
+        .btn-primary, .btn-blue {
+            background-color: var(--primary-color) !important;
+            border-color: var(--primary-color) !important;
+            color: #ffffff !important;
+            font-weight: 600;
+        }
+        .btn-primary:hover, .btn-blue:hover {
+            background-color: var(--primary-hover) !important;
+            border-color: var(--primary-hover) !important;
+        }
+
+        .btn-outline-primary, .btn-outline-blue {
+            color: var(--primary-color) !important;
+            border-color: var(--primary-color) !important;
+            font-weight: 600;
+        }
+        .btn-outline-primary:hover, .btn-outline-blue:hover {
+            background-color: var(--primary-color) !important;
+            color: #ffffff !important;
+        }
+
+        .trust-badge-card {
+            background: #ffffff;
+            border: 1px solid #e7e5e4;
+            border-radius: var(--border-radius);
+            padding: 20px 15px;
+            transition: all 0.2s ease;
+        }
+        .trust-badge-card:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+        }
+
+        /* Footer Styling */
+        .footer-tmdd {
+            background-color: #1c1917;
+            color: #d6d3d1;
+            font-size: 0.82rem;
+            border-top: 4px solid var(--primary-color);
+            margin-top: 60px;
+        }
+        .footer-tmdd h6 {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #ffffff;
+            text-uppercase: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 15px;
+        }
+        .footer-tmdd a {
+            color: #a8a29e;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+        .footer-tmdd a:hover {
+            color: #f59e0b;
+        }
+        .footer-logo-box {
+            background: #292524;
+            border: 1px solid #44403c;
+            border-radius: 6px;
+            padding: 5px 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.75rem;
+            color: #fafaf9;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Announcement Bar -->
+    <div class="top-announce-bar">
+        <div class="container text-center">
+            <span class="badge rounded-pill me-2 px-2 py-1" style="background-color: #ea580c; color: #ffffff; font-size: 11px; font-weight: 700; letter-spacing: 0.5px;">HOT</span>
+            <span class="fw-normal" style="font-size: 13px;">Đại Tiệc Nội Thất &amp; Thiết Bị Gia Dụng - Miễn phí vận chuyển &amp; lắp đặt tại HN, ĐN, TP.HCM.</span>
+            <a href="/products" class="text-white text-decoration-underline ms-1 fw-medium" style="font-size: 13px;">Khám phá ngay &rarr;</a>
+        </div>
+    </div>
+
+    <!-- Header Navigation -->
+    <nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-light navbar-custom sticky-top shadow-xs">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none py-1" href="/">
+                <div style="background-color: #ea580c; width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 20px; box-shadow: 0 2px 8px rgba(234, 88, 12, 0.25);">
+                    <i class="fa-solid fa-couch"></i>
+                </div>
+                <div>
+                    <div class="navbar-brand-title">FurniHome</div>
+                    <div class="brand-subtitle">NỘI THẤT &amp; THIẾT BỊ</div>
+                </div>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <!-- Search Bar Pill -->
+                <form class="d-flex mx-auto my-2 my-lg-0 w-100" style="max-width: 520px;" action="/products" method="get">
+                    <div class="search-pill-container shadow-xs">
+                        <input class="form-control search-pill-input" type="search" name="keyword" th:value="${param.keyword}" placeholder="Tìm kiếm sofa, giường ngủ, bàn ăn, robot hút bụi, bếp từ..." aria-label="Search">
+                        <button class="btn search-pill-btn d-flex align-items-center gap-1" type="submit">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <span>Tìm kiếm</span>
+                        </button>
+                    </div>
+                </form>
+
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center gap-2">
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold d-flex align-items-center gap-2 text-stone-800 px-2" href="/products" style="font-size: 14px;">
+                            <i class="fa-solid fa-store" style="color: #ea580c; font-size: 15px;"></i>
+                            <span>Sản Phẩm</span>
+                        </a>
+                    </li>
+                    <li class="nav-item me-2">
+                        <a class="nav-link position-relative p-2" href="/cart">
+                            <i class="fa-solid fa-cart-shopping fs-5 text-stone-800"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-circle"
+                                  style="font-size: 0.7rem; padding: 3px 6px; background-color: #ea580c !important; color: #fff;"
+                                  th:text="${session.CURRENT_CART != null ? session.CURRENT_CART.totalQuantity : 0}">0</span>
+                        </a>
+                    </li>
+
+                    <!-- Anonymous User -->
+                    <li class="nav-item ms-1" sec:authorize="isAnonymous()">
+                        <a class="btn rounded-pill px-3 py-1 fw-bold border shadow-xs d-flex align-items-center gap-1" href="/login" style="font-size: 13.5px; border-color: #e5e7eb !important; color: #1c1917; background-color: #ffffff;">
+                            <i class="fa-regular fa-user"></i>
+                            <span>Đăng Nhập</span>
+                        </a>
+                    </li>
+                    <li class="nav-item ms-1" sec:authorize="isAnonymous()">
+                        <a class="btn rounded-pill px-3 py-1 fw-bold text-white shadow-xs d-flex align-items-center gap-1" href="/register" style="font-size: 13.5px; background-color: #262626; border-color: #262626;">
+                            <i class="fa-solid fa-user-plus"></i>
+                            <span>Đăng Ký</span>
+                        </a>
+                    </li>
+
+                    <!-- Authenticated User Menu -->
+                    <li class="nav-item dropdown ms-2" sec:authorize="isAuthenticated()">
+                        <a class="nav-link dropdown-toggle text-slate-800 fw-semibold bg-white rounded-pill px-3 py-1 border shadow-xs" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fa-solid fa-circle-user me-1 text-primary"></i>
+                            <span sec:authentication="name">User</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 mt-2">
+                            <li sec:authorize="hasAuthority('ROLE_ADMIN')">
+                                <a class="dropdown-item fw-bold text-danger py-2" href="/admin/dashboard"><i class="fa-solid fa-user-shield me-2"></i>Tổng Quản Trị Hệ Thống</a>
+                            </li>
+                            <li sec:authorize="hasAuthority('ROLE_VENDOR')">
+                                <a class="dropdown-item fw-bold text-primary py-2" href="/vendor/dashboard"><i class="fa-solid fa-store me-2"></i>Quản Lý Showroom Chi Nhánh</a>
+                            </li>
+                            <li sec:authorize="hasAuthority('ROLE_CUSTOMER')">
+                                <a class="dropdown-item py-2" href="/customer/orders"><i class="fa-solid fa-receipt me-2 text-primary"></i>Lịch Sử Đơn Hàng</a>
+                            </li>
+                            <li sec:authorize="!hasAuthority('ROLE_VENDOR') and !hasAuthority('ROLE_ADMIN')">
+                                <a class="dropdown-item text-success fw-bold py-2" href="/vendor-register"><i class="fa-solid fa-shop me-2"></i>Đăng Ký Mở Chi Nhánh / Showroom</a>
+                            </li>
+                            <li><hr class="dropdown-divider my-1"></li>
+                            <li>
+                                <a class="dropdown-item text-danger py-2 fw-bold" href="/logout"><i class="fa-solid fa-right-from-bracket me-2"></i>Đăng Xuất</a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li class="nav-item ms-1" sec:authorize="isAuthenticated()">
+                        <a class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold" href="/logout" title="Đăng xuất tài khoản"><i class="fa-solid fa-right-from-bracket me-1"></i>Đăng Xuất</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Global Alerts -->
+    <div class="container mt-3" th:fragment="alerts">
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm border-0 bg-emerald-50 text-emerald-800" role="alert">
+            <i class="fa-solid fa-circle-check me-2 text-emerald-600"></i><span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm border-0 bg-rose-50 text-rose-800" role="alert">
+            <i class="fa-solid fa-circle-xmark me-2 text-rose-600"></i><span th:text="${errorMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+
+    <!-- Footer (FurniHome Furniture & Appliances Chain) -->
+    <footer th:fragment="footer" class="footer-tmdd py-5">
+        <div class="container">
+            <!-- 4 Columns Header Section -->
+            <div class="row g-4 pb-4 border-bottom border-stone-800">
+                <div class="col-12 col-md-3">
+                    <h5 class="fw-bold text-white mb-2"><i class="fa-solid fa-couch text-warning me-2"></i>FurniHome</h5>
+                    <p class="text-stone-400 small mb-3">Hệ thống chuỗi showroom Nội thất hiện đại &amp; Thiết bị gia dụng thông minh chính hãng hàng đầu Việt Nam.</p>
+                    <div class="d-flex flex-column gap-2 small">
+                        <div><i class="fa-solid fa-phone me-2 text-warning"></i>Tổng đài: <strong class="text-white" th:text="${siteSetting != null ? siteSetting.contactPhone : '1800 6868'}">1800 6868</strong> (Miễn phí)</div>
+                        <div><i class="fa-solid fa-envelope me-2 text-warning"></i>Email: <span th:text="${siteSetting != null ? siteSetting.contactEmail : 'hotro@furnihome.vn'}">hotro@furnihome.vn</span></div>
+                        <div><i class="fa-solid fa-clock me-2 text-warning"></i>Mở cửa: 08:00 - 21:30 (Thứ 2 - CN)</div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-3">
+                    <h6>HỆ THỐNG SHOWROOM</h6>
+                    <ul class="list-unstyled mb-0 d-flex flex-column gap-2 small">
+                        <li><strong class="text-white">Showroom Cầu Giấy (Hà Nội):</strong><br><span class="text-stone-400">120 Cầu Giấy, Q. Cầu Giấy - Hotline: 0912 345 678</span></li>
+                        <li><strong class="text-white">Showroom Quận 1 (TP.HCM):</strong><br><span class="text-stone-400">68 Nguyễn Huệ, Quận 1 - Hotline: 0923 456 789</span></li>
+                        <li><strong class="text-white">Showroom Mega Mall Đà Nẵng:</strong><br><span class="text-stone-400">255 Nguyễn Văn Linh, Q. Hải Châu - Hotline: 0934 567 890</span></li>
+                    </ul>
+                </div>
+
+                <div class="col-6 col-md-3">
+                    <h6>CHÍNH SÁCH BÁN HÀNG</h6>
+                    <ul class="list-unstyled mb-0 d-flex flex-column gap-1 small">
+                        <li><a href="#">Miễn Phí Vận Chuyển &amp; Lắp Đặt Tận Nhà</a></li>
+                        <li><a href="#">Bảo Hành Chính Hãng 2 - 5 Năm</a></li>
+                        <li><a href="#">Bảo Trì Định Kỳ Miễn Phí Trọn Đời</a></li>
+                        <li><a href="#">Đổi Mới Trong 30 Ngày Nếu Có Lỗi</a></li>
+                        <li><a href="#">Dịch Vụ Tư Vấn Thiết Kế 3D Miễn Phí</a></li>
+                        <li><a href="#">Chính Sách Thanh Toán Trả Góp 0%</a></li>
+                        <li><a href="#">Đăng Ký Làm Đại Lý / Mở Showroom</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <h6>THANH TOÁN &amp; VẬN CHUYỂN</h6>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <span class="footer-logo-box"><i class="fa-brands fa-cc-visa me-1 text-primary"></i>VISA</span>
+                        <span class="footer-logo-box"><i class="fa-brands fa-cc-mastercard me-1 text-warning"></i>MasterCard</span>
+                        <span class="footer-logo-box text-warning"><i class="fa-solid fa-money-bill-transfer me-1"></i>Chuyển Khoản</span>
+                        <span class="footer-logo-box text-success"><i class="fa-solid fa-hand-holding-dollar me-1"></i>COD</span>
+                    </div>
+
+                    <h6>ĐỘI XE LẮP RÁP CHUYÊN DỤNG</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="footer-logo-box text-warning"><i class="fa-solid fa-truck-ramp-box me-1"></i>FurniHome Logistics</span>
+                        <span class="footer-logo-box"><i class="fa-solid fa-screwdriver-wrench me-1 text-info"></i>Thợ Lắp Đặt Tận Nhà</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Legal Section -->
+            <div class="text-center pt-4">
+                <div class="d-flex justify-content-center gap-3 mb-2 flex-wrap">
+                    <span class="badge bg-warning text-dark rounded-pill px-3 py-2 fw-bold"><i class="fa-solid fa-shield-check me-1"></i>CHỨNG NHẬN CHẤT LƯỢNG ISO 9001:2015</span>
+                    <span class="badge bg-secondary text-white rounded-pill px-3 py-2 fw-bold"><i class="fa-solid fa-medal me-1"></i>TOP 10 CHUỖI NỘI THẤT UY TÍN VIỆT NAM</span>
+                </div>
+                <div class="text-stone-400 small leading-relaxed" style="max-width: 800px; margin: 0 auto;">
+                    <p class="fw-bold mb-1 text-stone-200">Công Ty Cổ Phần Nội Thất &amp; Thiết Bị Gia Dụng FurniHome Việt Nam</p>
+                    <p class="mb-1" th:text="${siteSetting != null ? siteSetting.address : 'Hệ thống Showroom FurniHome toàn quốc: Hà Nội - Đà Nẵng - TP. Hồ Chí Minh'}">Hệ thống Showroom FurniHome toàn quốc: Hà Nội - Đà Nẵng - TP. Hồ Chí Minh</p>
+                    <p class="mb-0" th:text="${siteSetting != null ? siteSetting.footerText : '© 2026 FurniHome. Hệ thống Chuỗi Showroom Nội Thất & Thiết Bị Gia Dụng Toàn Quốc.'}">© 2026 FurniHome. Hệ thống Chuỗi Showroom Nội Thất &amp; Thiết Bị Gia Dụng Toàn Quốc.</p>
+                </div>
+            </div>
+        </div>
+        <!-- Bootstrap 5 JS Bundle -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    </footer>
+
+</body>
+</html>
