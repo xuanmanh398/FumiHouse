@@ -22,7 +22,7 @@
                         <i class="fa-solid fa-circle-info me-2"></i>Bạn đã đăng xuất khỏi hệ thống.
                     </div>
 
-                    <form action="/login" method="post">
+                    <form id="loginForm" action="/login" method="post">
                         <div class="mb-3">
                             <label class="form-label fw-bold">Tên đăng nhập</label>
                             <div class="input-group">
@@ -44,14 +44,36 @@
                         </button>
                     </form>
 
-                    <div class="text-center">
+                                        <div class="text-center">
                         <p class="mb-1 text-muted">Chưa có tài khoản người mua? <a href="/register" class="text-primary text-decoration-none fw-bold">Đăng ký ngay</a></p>
-                        <p class="mb-0 text-muted">Muốn bán hàng trên sàn? <a href="/vendor-register" class="text-success text-decoration-none fw-bold">Mở cửa hàng</a></p>
                     </div>
 
+                    <!-- 1-Click Fast Login for Testing (Chọn tài khoản Admin / Customer) -->
+                    <div class="mt-4 pt-3 border-top">
+                        <div class="small fw-bold text-stone-600 mb-2 text-center text-uppercase" style="font-size: 11px; letter-spacing: 0.5px;">
+                            <i class="fa-solid fa-bolt text-warning me-1"></i>Đăng Nhập Nhanh Kiểm Thử (1 Click)
+                        </div>
+                        <div class="d-flex gap-2 justify-content-center flex-wrap">
+                            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-bold" onclick="fillAndSubmit('admin', 'admin123')">
+                                <i class="fa-solid fa-user-shield me-1"></i>Admin Quản Trị
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold" onclick="fillAndSubmit('customer1', 'customer123')">
+                                <i class="fa-solid fa-user me-1"></i>Khách Hàng (Customer)
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-warning rounded-pill px-3 fw-bold" onclick="fillAndSubmit('vendor1', 'vendor123')">
+                                <i class="fa-solid fa-store me-1"></i>Vendor Showroom
+                            </button>
+                        </div>
+                    </div>
 
-
-                </div>
+                    <script>
+                        function fillAndSubmit(u, p) {
+                            var lf = document.getElementById('loginForm');
+                            lf.querySelector('input[name="username"]').value = u;
+                            lf.querySelector('input[name="password"]').value = p;
+                            lf.submit();
+                        }
+                    </script></div>
             </div>
         </div>
     </div>

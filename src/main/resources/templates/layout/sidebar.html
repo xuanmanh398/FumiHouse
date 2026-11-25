@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+
+    <!-- Unified Standard Product & Category Sidebar (Đồng bộ 100% giữa Trang Chủ và Danh Sách Sản Phẩm) -->
+    <div th:fragment="productSidebar(activeCategory)" class="card border rounded-4 p-3 bg-white shadow-xs sticky-top" style="top: 85px; border-color: #f0eae1 !important;">
+        
+        <!-- Header Bộ Lọc -->
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <span class="fw-bold d-flex align-items-center gap-2" style="font-size: 13px; color: #1c1917; letter-spacing: 0.3px;">
+                <i class="fa-solid fa-filter" style="color: #ea580c;"></i> BỘ LỌC TÌM KIẾM
+            </span>
+            <a href="/products" class="small text-decoration-none fw-semibold" style="font-size: 12px; color: #ea580c;">Đặt lại</a>
+        </div>
+
+        <!-- 1. CỬA HÀNG FURNIHOME -->
+        <div class="mb-3 pb-3 border-bottom">
+            <div class="fw-bold mb-2 text-uppercase d-flex align-items-center gap-1" style="font-size: 11px; color: #9a3412; letter-spacing: 0.5px;">
+                <i class="fa-solid fa-store" style="color: #ea580c;"></i> CỬA HÀNG FURNIHOME
+            </div>
+            <div class="p-2 rounded-3 bg-light border">
+                <div class="fw-bold text-stone-900 small mb-1">
+                    <i class="fa-solid fa-circle text-success me-1" style="font-size: 9px;"></i>FurniHome Flagship Store
+                </div>
+                <div class="small text-muted mb-1" style="font-size: 11.5px;">
+                    <i class="fa-solid fa-location-dot text-danger me-1"></i>123 Cầu Giấy, Quan Hoa, Hà Nội
+                </div>
+                <div class="small fw-semibold text-primary" style="font-size: 11.5px;">
+                    <i class="fa-solid fa-phone me-1"></i>Hotline: 024.3833.6868
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. DANH MỤC SẢN PHẨM (CLICK ĐỂ LỌC NGAY - ĐẦY ĐỦ 7 DANH MỤC KÈM COMBO) -->
+        <div class="mb-3 pb-3 border-bottom">
+            <div class="fw-bold mb-2 text-uppercase d-flex align-items-center justify-content-between" style="font-size: 11px; color: #9a3412; letter-spacing: 0.5px;">
+                <span><i class="fa-solid fa-list-ul" style="color: #ea580c;"></i> DANH MỤC SẢN PHẨM</span>
+                <a href="/products" class="text-decoration-none text-muted" style="font-size: 11px;">Tất cả</a>
+            </div>
+            <div class="d-flex flex-column gap-1">
+                <!-- Tất Cả Sản Phẩm -->
+                <a href="/products" 
+                   class="d-flex align-items-center justify-content-between p-2 rounded-3 text-decoration-none transition-all"
+                   th:classappend="${activeCategory == null or activeCategory == 0 ? 'bg-primary text-white fw-bold shadow-xs' : 'text-stone-800 bg-white hover-filter-item'}">
+                    <span><i class="fa-solid fa-border-all me-2" th:classappend="${activeCategory == null or activeCategory == 0 ? 'text-white' : 'text-primary'}"></i>Tất Cả Sản Phẩm</span>
+                    <span class="badge rounded-pill small" th:classappend="${activeCategory == null or activeCategory == 0 ? 'bg-white text-primary' : 'bg-secondary'}">50</span>
+                </a>
+
+                <!-- Danh Mục Lấy Từ DB hoặc Cố Định Chuẩn -->
+                <a th:each="cat : ${categories}" th:href="@{/products(categoryId=${cat.id})}" 
+                   class="d-flex align-items-center justify-content-between p-2 rounded-3 text-decoration-none transition-all"
+                   th:classappend="${activeCategory != null and activeCategory == cat.id ? 'bg-primary text-white fw-bold shadow-xs' : 'text-stone-700 hover-filter-item'}" 
+                   style="font-size: 12.5px;">
+                    <span class="d-flex align-items-center gap-2">
+                        <i th:class="${cat.id == 1 ? 'fa-solid fa-couch' : (cat.id == 2 ? 'fa-solid fa-bed' : (cat.id == 3 ? 'fa-solid fa-utensils' : (cat.id == 4 ? 'fa-solid fa-briefcase' : (cat.id == 5 ? 'fa-solid fa-robot' : (cat.id == 6 ? 'fa-solid fa-lightbulb' : 'fa-solid fa-tags text-warning')))))}"
+                           th:classappend="${activeCategory != null and activeCategory == cat.id ? 'text-white' : 'text-warning small'}"></i>
+                        <span th:text="${cat.name}">Danh Mục</span>
+                    </span>
+                    <span class="d-flex align-items-center gap-1">
+                        <span class="badge bg-danger rounded-pill px-1 text-white" th:if="${cat.id == 7 and (activeCategory == null or activeCategory != cat.id)}" style="font-size: 9px;">HOT</span>
+                        <i class="fa-solid fa-check small text-white" th:if="${activeCategory != null and activeCategory == cat.id}"></i>
+                        <i class="fa-solid fa-angle-right text-muted small" th:if="${activeCategory == null or activeCategory != cat.id}"></i>
+                    </span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 3. DỊCH VỤ ĐI KÈM CHUỖI FURNIHOME -->
+        <div class="mb-3 pb-3 border-bottom">
+            <div class="fw-bold mb-2 text-uppercase d-flex align-items-center gap-1" style="font-size: 11px; color: #9a3412; letter-spacing: 0.5px;">
+                <i class="fa-solid fa-shield-halved" style="color: #ea580c;"></i> DỊCH VỤ ĐI KÈM
+            </div>
+            <div class="d-flex flex-column gap-2 small">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-check text-success" style="font-size: 13px;"></i>
+                    <span class="text-stone-700" style="font-size: 12.5px;">Hỗ trợ lắp đặt tại nhà 24H</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-check text-success" style="font-size: 13px;"></i>
+                    <span class="text-stone-700" style="font-size: 12.5px;">Tư vấn thiết kế 3D miễn phí căn hộ</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-check text-success" style="font-size: 13px;"></i>
+                    <span class="text-stone-700" style="font-size: 12.5px;">Có sẵn hàng tại Showroom trải nghiệm</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. MÃ GIẢM GIÁ SẴN CÓ -->
+        <div class="mb-1">
+            <div class="fw-bold mb-2 text-uppercase d-flex align-items-center gap-1" style="font-size: 11px; color: #9a3412; letter-spacing: 0.5px;">
+                <i class="fa-solid fa-ticket" style="color: #ea580c;"></i> MÃ GIẢM GIÁ SẴN CÓ
+            </div>
+            
+            <!-- Voucher 1 -->
+            <div class="p-2 mb-2 rounded-3 border d-flex justify-content-between align-items-center" style="background-color: #fffaf0; border-color: #fed7aa !important;">
+                <div>
+                    <div class="fw-bold" style="color: #9a3412; font-size: 13px; letter-spacing: 0.5px;">NOITHATTP</div>
+                    <div class="text-muted" style="font-size: 11px;">Giảm 1Tr cho đơn nội thất từ 10Tr</div>
+                </div>
+                <button type="button" class="btn btn-sm rounded-pill text-white fw-bold px-2 py-0" style="background-color: #ea580c; font-size: 11px; height: 24px; line-height: 24px;" onclick="navigator.clipboard.writeText('NOITHATTP'); alert('Đã sao chép mã: NOITHATTP');">Copy</button>
+            </div>
+
+            <!-- Voucher 2 -->
+            <div class="p-2 rounded-3 border d-flex justify-content-between align-items-center" style="background-color: #fffaf0; border-color: #fed7aa !important;">
+                <div>
+                    <div class="fw-bold" style="color: #9a3412; font-size: 13px; letter-spacing: 0.5px;">GIADUNGBOOK</div>
+                    <div class="text-muted" style="font-size: 11px;">Giảm 500K cho gia dụng bếp từ 3Tr</div>
+                </div>
+                <button type="button" class="btn btn-sm rounded-pill text-white fw-bold px-2 py-0" style="background-color: #ea580c; font-size: 11px; height: 24px; line-height: 24px;" onclick="navigator.clipboard.writeText('GIADUNGBOOK'); alert('Đã sao chép mã: GIADUNGBOOK');">Copy</button>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Hồ Sơ Cá Nhân - FurniHome')}"></head>
+<body>
+    <div th:replace="~{layout/main :: navbar}"></div>
+    <div th:replace="~{layout/main :: alerts}"></div>
+
+    <div class="container main-content mt-4 mb-5">
+        <div class="row g-4">
+            <!-- Sidebar Quản lý tài khoản -->
+            <div th:replace="~{customer/common :: customerSidebar('profile')}"></div>
+
+            <!-- Nội dung chính: Hồ sơ cá nhân -->
+            <div class="col-md-9">
+                <!-- Thẻ thông tin cá nhân -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                    <h5 class="fw-bold text-stone-900 mb-1 d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-id-card text-primary"></i>Quản Lý Hồ Sơ Cá Nhân
+                    </h5>
+                    <p class="text-muted small mb-4">Quản lý thông tin hồ sơ để bảo mật tài khoản và nhận ưu đãi từ FurniHome</p>
+
+                    <form action="/customer/profile" method="post">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-stone-700">Tên Đăng Nhập (Username)</label>
+                                <input type="text" class="form-control bg-light" th:value="${user.username}" readonly>
+                                <small class="text-muted">Tên đăng nhập không thể thay đổi.</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-stone-700">Vai Trò Hệ Thống</label>
+                                <input type="text" class="form-control bg-light" th:value="${user.role}" readonly>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-stone-700">Họ và Tên <span class="text-danger">*</span></label>
+                                <input type="text" name="fullName" class="form-control" th:value="${user.fullName}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-stone-700">Email <span class="text-danger">*</span></label>
+                                <input type="email" name="email" class="form-control" th:value="${user.email}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-stone-700">Số Điện Thoại Nhận Hàng</label>
+                                <input type="text" name="phone" class="form-control" th:value="${user.phone}" placeholder="Ví dụ: 0912345678">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-stone-700">Điểm Thưởng Tích Lũy</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control bg-light fw-bold text-warning" th:value="${user.rewardPoints != null ? user.rewardPoints : 0} + ' điểm'" readonly>
+                                    <span class="input-group-text bg-light text-muted small">Quy đổi: 1 điểm = 1.000 đ</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">
+                            <i class="fa-solid fa-floppy-disk me-1"></i> Lưu Thay Đổi
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Thẻ Đổi Mật Khẩu -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                    <h5 class="fw-bold text-stone-900 mb-1 d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-key text-warning"></i> Đổi Mật Khẩu
+                    </h5>
+                    <p class="text-muted small mb-4">Để bảo mật, vui lòng không chia sẻ mật khẩu cho người khác</p>
+
+                    <form action="/customer/change-password" method="post">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold text-stone-700">Mật khẩu hiện tại</label>
+                                <input type="password" name="currentPassword" class="form-control" required placeholder="Nhập mật khẩu cũ">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold text-stone-700">Mật khẩu mới</label>
+                                <input type="password" name="newPassword" class="form-control" required placeholder="Tối thiểu 3 ký tự">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold text-stone-700">Xác nhận mật khẩu mới</label>
+                                <input type="password" name="confirmPassword" class="form-control" required placeholder="Nhập lại mật khẩu mới">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-outline-dark rounded-pill px-4 fw-bold">
+                            <i class="fa-solid fa-lock me-1"></i> Cập Nhật Mật Khẩu
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{layout/main :: footer}"></div>
+</body>
+</html>

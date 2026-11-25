@@ -117,6 +117,12 @@ public class DataInitializer implements CommandLineRunner {
                 "https://images.unsplash.com/photo-1513694203232-719a280e022f?w=600"
         ));
 
+        Category catCombo = categoryRepository.save(new Category(
+                "Combo Nội Thất & Gia Dụng",
+                "Bộ sưu tập Combo trọn gói phòng khách, phòng ngủ, phòng ăn và smarthome tiết kiệm từ 15% - 25%",
+                "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600"
+        ));
+
         // 2. Create Users (Admin, 3 Store Managers for the Chain, 1 Customer)
         User admin = userRepository.save(new User(
                 "admin",

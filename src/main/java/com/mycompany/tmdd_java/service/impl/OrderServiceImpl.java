@@ -3,9 +3,11 @@ package com.mycompany.tmdd_java.service.impl;
 import com.mycompany.tmdd_java.dto.CartDto;
 import com.mycompany.tmdd_java.dto.CartItemDto;
 import com.mycompany.tmdd_java.entity.*;
+import com.mycompany.tmdd_java.repository.DeliveryNoteRepository;
 import com.mycompany.tmdd_java.repository.OrderItemRepository;
 import com.mycompany.tmdd_java.repository.OrderRepository;
 import com.mycompany.tmdd_java.repository.ProductRepository;
+import com.mycompany.tmdd_java.repository.WarehouseExportRepository;
 import com.mycompany.tmdd_java.service.OrderService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,11 +22,19 @@ public class OrderServiceImpl implements OrderService {
     private final OrderRepository orderRepository;
     private final OrderItemRepository orderItemRepository;
     private final ProductRepository productRepository;
+    private final WarehouseExportRepository warehouseExportRepository;
+    private final DeliveryNoteRepository deliveryNoteRepository;
 
-    public OrderServiceImpl(OrderRepository orderRepository, OrderItemRepository orderItemRepository, ProductRepository productRepository) {
+    public OrderServiceImpl(OrderRepository orderRepository,
+                            OrderItemRepository orderItemRepository,
+                            ProductRepository productRepository,
+                            WarehouseExportRepository warehouseExportRepository,
+                            DeliveryNoteRepository deliveryNoteRepository) {
         this.orderRepository = orderRepository;
         this.orderItemRepository = orderItemRepository;
         this.productRepository = productRepository;
+        this.warehouseExportRepository = warehouseExportRepository;
+        this.deliveryNoteRepository = deliveryNoteRepository;
     }
 
     @Override
@@ -63,7 +73,9 @@ public class OrderServiceImpl implements OrderService {
             order.addItem(orderItem);
         }
 
-        return orderRepository.save(order);
+        Order savedOrder = orderRepository.save(order);
+        // Don hang moi o trang thai PENDING cho Admin xac nhan va vao muc Kho Van tao phieu xuat kho & don van
+        return savedOrder;
     }
 
     @Override
@@ -130,5 +142,11 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public long countShopOrders(Long shopId) {
         return orderItemRepository.countDistinctOrder_IdByShopId(shopId);
+    }
+
+    @Override
+    @Transactional
+    public Order saveOrder(Order order) {
+        return orderRepository.save(order);
     }
 }

@@ -5,7 +5,10 @@
     <div th:replace="~{layout/main :: navbar}"></div>
     <div th:replace="~{layout/main :: alerts}"></div>
 
-    <div class="container main-content mt-5">
+    <div class="container main-content mt-4 mb-5">
+        <div class="row g-4">
+            <div th:replace="~{customer/common :: customerSidebar('orders')}"></div>
+            <div class="col-md-9">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h3 class="fw-bold mb-0">Chi Tiết Đơn Hàng #<span th:text="${order.id}">1</span></h3>
             <a href="/customer/orders" class="btn btn-outline-secondary rounded-pill"><i class="fa-solid fa-arrow-left me-1"></i>Quay lại lịch sử</a>
@@ -81,6 +84,12 @@
             </div>
         </div>
     </div>
+
+        </div>
+        </div>
+    </div>
+
+
 
     <div th:replace="~{layout/main :: footer}"></div>
 </body>

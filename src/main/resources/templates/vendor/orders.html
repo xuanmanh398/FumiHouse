@@ -7,17 +7,7 @@
 
     <div class="container main-content mt-4">
         <!-- Navigation Tabs -->
-        <ul class="nav nav-pills mb-4 gap-2">
-            <li class="nav-item">
-                <a class="nav-link bg-white text-dark shadow-sm rounded-pill px-4" href="/vendor/dashboard"><i class="fa-solid fa-chart-line me-2 text-info"></i>Tổng Quan</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link bg-white text-dark shadow-sm rounded-pill px-4" href="/vendor/products"><i class="fa-solid fa-box me-2 text-primary"></i>Sản Phẩm Của Tôi</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link active rounded-pill px-4" href="/vendor/orders"><i class="fa-solid fa-clipboard-list me-2"></i>Đơn Hàng Bán Ra</a>
-            </li>
-        </ul>
+        <div th:replace="~{vendor/common :: vendorNav('orders')}"></div>
 
         <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
             <h4 class="fw-bold mb-4"><i class="fa-solid fa-clipboard-list me-2 text-success"></i>Quản Lý Đơn Hàng Của Cửa Hàng (<span th:text="${orderItems.size()}">0</span>)</h4>

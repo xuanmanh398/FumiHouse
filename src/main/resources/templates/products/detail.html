@@ -1,55 +1,135 @@
 <!DOCTYPE html>
+
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head th:replace="~{layout/main :: head(${product.name})}"></head>
+
 <body>
+
     <div th:replace="~{layout/main :: navbar}"></div>
+
     <div th:replace="~{layout/main :: alerts}"></div>
 
+
+
     <div class="container main-content mt-3">
+
         <!-- Top Breadcrumbs -->
+
         <nav aria-label="breadcrumb" class="mb-3">
+
             <ol class="breadcrumb small">
+
                 <li class="breadcrumb-item"><a href="/" class="text-decoration-none text-slate-600">Trang chủ</a></li>
+
                 <li class="breadcrumb-item"><a href="/products" class="text-decoration-none text-slate-600">Sản phẩm</a></li>
+
                 <li class="breadcrumb-item"><a th:href="@{/products(categoryId=${product.category.id})}" class="text-decoration-none text-slate-600" th:text="${product.category.name}">Category</a></li>
+
                 <li class="breadcrumb-item active text-truncate" style="max-width: 300px;" aria-current="page" th:text="${product.name}">Product Name</li>
+
             </ol>
+
         </nav>
 
-        <!-- Main Product Card (Chi tiết sản phẩm) -->
-        <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mb-4">
+
+
+        <!-- BANNER NHẬN DIỆN ĐẶC BIỆT DÀNH RIÊNG CHO GÓI COMBO -->
+        <div th:if="${isCombo}" class="rounded-4 p-4 mb-4 text-white shadow-sm position-relative overflow-hidden"
+             style="background: linear-gradient(135deg, #312e81 0%, #5b21b6 55%, #ea580c 100%);">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-2 fw-bold"
+                         style="background: rgba(255,255,255,0.18); font-size: 0.78rem; letter-spacing: 0.5px;">
+                        <i class="fa-solid fa-boxes-packing text-warning"></i>
+                        <span>GÓI COMBO NỘI THẤT ĐỒNG BỘ TRỌN BỘ</span>
+                    </div>
+                    <h4 class="fw-extrabold mb-1" th:text="${product.name}">Tên Gói Combo</h4>
+                    <p class="mb-0 small opacity-90">
+                        Bao gồm đầy đủ <strong class="text-warning" th:text="${comboItems != null ? comboItems.size() : 0}">5</strong> loại sản phẩm nội thất chính hãng phối hợp đồng bộ — Miễn phí xe tải FurniHome giao &amp; lắp đặt hoàn thiện tận phòng.
+                    </p>
+                </div>
+                <div class="text-md-end p-3 rounded-4" style="background: rgba(0,0,0,0.22); min-width: 240px;">
+                    <div class="small text-warning fw-bold text-uppercase mb-1">Ưu Đãi Mua Trọn Bộ</div>
+                    <div class="fs-3 fw-extrabold lh-1 mb-1" th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + '₫'">0₫</div>
+                    <div class="small" th:if="${totalRetailPrice != null and totalRetailPrice > product.price}">
+                        Tiết kiệm ngay: <strong class="text-warning" th:text="${#numbers.formatDecimal(totalRetailPrice.subtract(product.price), 0, 'COMMA', 0, 'POINT')} + '₫'">0₫</strong> so với mua lẻ!
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Product Card (Chi tiết sản phẩm / Combo Showcase) -->
+        <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mb-4" th:classappend="${isCombo} ? 'border border-2 border-primary' : ''">
             <div class="row g-4">
                 <!-- Left: Product Image & Gallery Strip -->
                 <div class="col-lg-5 text-center">
                     <div class="position-relative mb-3 bg-slate-50 rounded-4 p-2 border">
-                        <span class="badge bg-primary position-absolute top-0 start-0 m-3 px-2 py-1 shadow-sm fs-7">CHÍNH HÃNG</span>
+                        <span th:if="${!isCombo}" class="badge bg-primary position-absolute top-0 start-0 m-3 px-2 py-1 shadow-sm fs-7">CHÍNH HÃNG</span>
+                        <span th:if="${isCombo}" class="badge position-absolute top-0 start-0 m-3 px-3 py-2 shadow-sm fw-bold"
+                              style="background: linear-gradient(135deg, #4f46e5, #ea580c); font-size: 0.78rem;">
+                            <i class="fa-solid fa-layer-group me-1"></i>COMBO TRỌN BỘ (<span th:text="${comboItems != null ? comboItems.size() : 0}">5</span> MÓN)
+                        </span>
                         <img th:src="${product.imageUrl}" id="mainProductImg" class="img-fluid rounded-3" style="max-height: 380px; object-fit: contain;" alt="Product Image">
                     </div>
                     <!-- Gallery Strip Thumbnails -->
-                    <div class="d-flex justify-content-center gap-2 mb-3 product-gallery">
-                        <img th:src="${product.imageUrl}" class="gallery-thumb rounded border border-2 border-primary p-1 opacity-100 transition shadow-sm" style="width: 65px; height: 65px; object-fit: cover; cursor: pointer;" onclick="changeMainImage(this)" alt="Góc nhìn 1">
-                        <img th:src="${product.imageUrl}" class="gallery-thumb rounded border p-1 opacity-75 transition" style="width: 65px; height: 65px; object-fit: cover; cursor: pointer; filter: brightness(1.08) contrast(1.05);" onclick="changeMainImage(this)" alt="Góc nhìn 2">
-                        <img th:src="${product.imageUrl}" class="gallery-thumb rounded border p-1 opacity-75 transition" style="width: 65px; height: 65px; object-fit: cover; cursor: pointer; filter: saturate(1.25);" onclick="changeMainImage(this)" alt="Góc nhìn 3">
-                        <img th:src="${product.category.imageUrl != null ? product.category.imageUrl : product.imageUrl}" class="gallery-thumb rounded border p-1 opacity-75 transition" style="width: 65px; height: 65px; object-fit: cover; cursor: pointer;" onclick="changeMainImage(this)" alt="Chi tiết danh mục">
+                    <div class="d-flex justify-content-center gap-2 mb-3 product-gallery flex-wrap">
+                        <div class="position-relative">
+                            <img th:src="${product.imageUrl}" class="gallery-thumb rounded border border-2 border-primary p-1 opacity-100 transition shadow-sm" style="width: 68px; height: 68px; object-fit: cover; cursor: pointer;" onclick="changeMainImage(this)" title="Ảnh trọn bộ Combo" alt="Ảnh chính Combo">
+                            <span th:if="${isCombo}" class="position-absolute bottom-0 start-0 end-0 text-center bg-dark bg-opacity-75 text-white rounded-bottom" style="font-size: 9px; padding: 1px 0;">Trọn bộ</span>
+                        </div>
+                        <!-- Hiển thị ảnh của từng sản phẩm con cấu thành combo -->
+                        <th:block th:if="${comboItems != null and !comboItems.isEmpty()}">
+                            <div th:each="it : ${comboItems}" th:if="${it.subProduct != null and it.subProduct.imageUrl != null}" class="position-relative">
+                                <img th:src="${it.subProduct.imageUrl}"
+                                     class="gallery-thumb rounded border p-1 opacity-75 transition"
+                                     style="width: 68px; height: 68px; object-fit: cover; cursor: pointer;"
+                                     onclick="changeMainImage(this)"
+                                     th:title="${it.subProduct.name + ' (x' + it.quantity + ')'}"
+                                     th:alt="${it.subProduct.name}">
+                                <span class="position-absolute top-0 end-0 badge rounded-pill bg-danger" style="font-size: 9px;" th:text="'x' + ${it.quantity}">x1</span>
+                            </div>
+                        </th:block>
+                        <th:block th:if="${comboItems == null or comboItems.isEmpty()}">
+                            <img th:src="${product.imageUrl}" class="gallery-thumb rounded border p-1 opacity-75 transition" style="width: 65px; height: 65px; object-fit: cover; cursor: pointer; filter: brightness(1.08) contrast(1.05);" onclick="changeMainImage(this)" alt="Góc nhìn 2">
+                            <img th:src="${product.category.imageUrl != null ? product.category.imageUrl : product.imageUrl}" class="gallery-thumb rounded border p-1 opacity-75 transition" style="width: 65px; height: 65px; object-fit: cover; cursor: pointer;" onclick="changeMainImage(this)" alt="Chi tiết danh mục">
+                        </th:block>
                     </div>
                     <!-- Social Share & Wishlist -->
+
                     <div class="d-flex align-items-center justify-content-between text-slate-500 small px-3">
+
                         <div class="d-flex align-items-center gap-2">
+
                             <span>Chia sẻ:</span>
+
                             <a href="#" class="text-primary fs-6"><i class="fa-brands fa-facebook"></i></a>
+
                             <a href="#" class="text-info fs-6"><i class="fa-brands fa-facebook-messenger"></i></a>
+
                             <a href="#" class="text-danger fs-6"><i class="fa-brands fa-pinterest"></i></a>
+
                         </div>
+
                         <div>
+
                             <i class="fa-solid fa-heart text-danger me-1"></i>Đã thích (609)
+
                         </div>
+
                     </div>
+
                 </div>
+
+
 
                 <!-- Right: Product Info & Purchase Form -->
                 <div class="col-lg-7">
                     <div class="mb-2">
-                        <span class="badge bg-primary text-white rounded-1 me-2 px-2 py-1">Yêu thích+</span>
+                        <span th:if="${!isCombo}" class="badge bg-primary text-white rounded-1 me-2 px-2 py-1">Yêu thích+</span>
+                        <span th:if="${isCombo}" class="badge text-white rounded-pill me-2 px-3 py-1 fw-bold" style="background: linear-gradient(135deg, #4f46e5, #ea580c);">
+                            <i class="fa-solid fa-boxes-stacked me-1"></i>GÓI COMBO TRỌN BỘ
+                        </span>
                         <span class="fw-bold text-slate-900 fs-4" th:text="${product.name}">Tên Sản Phẩm Full</span>
                     </div>
 
@@ -68,12 +148,52 @@
                     </div>
 
                     <!-- Price Banner Block -->
-                    <div class="p-3 rounded-4 bg-slate-50 mb-4">
-                        <small class="text-uppercase tracking-wider fw-bold text-primary mb-1 d-block" style="font-size: 0.75rem;"><i class="fa-solid fa-bolt me-1 text-warning"></i>GIÁ ĐẶC BIỆT DÀNH CHO BẠN</small>
-                        <div class="d-flex align-items-baseline gap-3">
-                            <span class="fs-2 fw-extrabold text-primary" th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</span>
-                            <span class="text-muted text-decoration-line-through fs-6" th:text="${#numbers.formatDecimal(product.price.multiply(1.3), 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</span>
-                            <span class="badge bg-danger rounded-pill px-2 py-1">-30%</span>
+                    <div class="p-3 rounded-4 mb-3" th:style="${isCombo} ? 'background: linear-gradient(90deg, #eef2ff 0%, #fff7ed 100%); border: 1px solid #c7d2fe;' : 'background-color: #f8fafc;'">
+                        <small class="text-uppercase tracking-wider fw-bold text-primary mb-1 d-block" style="font-size: 0.75rem;">
+                            <i class="fa-solid fa-bolt me-1 text-warning"></i>
+                            <span th:text="${isCombo ? 'GIÁ TRỌN BỘ COMBO ƯU ĐÃI ĐẶC BIỆT' : 'GIÁ ĐẶC BIỆT DÀNH CHO BẠN'}">GIÁ ĐẶC BIỆT</span>
+                        </small>
+                        <div class="d-flex align-items-baseline gap-3 flex-wrap">
+                            <span class="fs-2 fw-extrabold text-primary" th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + '₫'">0₫</span>
+                            <th:block th:if="${isCombo and totalRetailPrice != null and totalRetailPrice > product.price}">
+                                <span class="text-muted text-decoration-line-through fs-6" th:text="'Tổng mua lẻ: ' + ${#numbers.formatDecimal(totalRetailPrice, 0, 'COMMA', 0, 'POINT')} + '₫'">0₫</span>
+                                <span class="badge bg-danger rounded-pill px-3 py-1 fw-bold">
+                                    TIẾT KIỆM <span th:text="${#numbers.formatDecimal(totalRetailPrice.subtract(product.price), 0, 'COMMA', 0, 'POINT')} + '₫'">0₫</span>
+                                </span>
+                            </th:block>
+                            <th:block th:if="${!isCombo or totalRetailPrice == null or totalRetailPrice <= product.price}">
+                                <span class="text-muted text-decoration-line-through fs-6" th:text="${#numbers.formatDecimal(product.price.multiply(1.3), 0, 'COMMA', 0, 'POINT')} + '₫'">0₫</span>
+                                <span class="badge bg-danger rounded-pill px-2 py-1">-30%</span>
+                            </th:block>
+                        </div>
+                    </div>
+
+                    <!-- DANH SÁCH ĐẦY ĐỦ CÁC SẢN PHẨM TRONG COMBO HIỂN THỊ NGAY TẠI ĐÂY KHI LÀ COMBO -->
+                    <div th:if="${isCombo and comboItems != null and !comboItems.isEmpty()}" class="mb-4 rounded-4 border border-primary-subtle bg-white p-3 shadow-2xs">
+                        <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                            <span class="fw-bold text-primary small text-uppercase">
+                                <i class="fa-solid fa-list-check me-1"></i>Bao Gồm Đầy Đủ <span th:text="${comboItems.size()}">5</span> Sản Phẩm Trong Gói Này:
+                            </span>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill small">Đồng bộ chính hãng</span>
+                        </div>
+                        <div class="d-flex flex-column gap-2" style="max-height: 290px; overflow-y: auto;">
+                            <div th:each="item : ${comboItems}" class="d-flex align-items-center justify-content-between gap-2 p-2 rounded-3 bg-slate-50 border">
+                                <div class="d-flex align-items-center gap-2 text-truncate">
+                                    <div class="position-relative flex-shrink-0">
+                                        <img th:src="${item.subProduct.imageUrl != null ? item.subProduct.imageUrl : 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=100'}"
+                                             class="rounded border object-fit-cover" style="width: 44px; height: 44px;">
+                                        <span class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem;" th:text="'x' + ${item.quantity}">x1</span>
+                                    </div>
+                                    <div class="text-truncate">
+                                        <a th:href="@{/products/{id}(id=${item.subProduct.id})}" target="_blank" class="fw-bold text-dark text-decoration-none small d-block text-truncate hover-primary" th:text="${item.subProduct.name}">Tên món con</a>
+                                        <small class="text-muted" style="font-size: 0.72rem;" th:text="'SL: ' + ${item.quantity} + ' • Giá mua lẻ: ' + ${#numbers.formatDecimal(item.subProduct.price, 0, 'COMMA', 0, 'POINT')} + '₫'">Giá lẻ</small>
+                                    </div>
+                                </div>
+                                <div class="text-end flex-shrink-0">
+                                    <div class="fw-bold text-primary small" th:text="${#numbers.formatDecimal(item.subProduct.price.multiply(item.quantity), 0, 'COMMA', 0, 'POINT')} + '₫'">0₫</div>
+                                    <a th:href="@{/products/{id}(id=${item.subProduct.id})}" target="_blank" class="text-decoration-none text-muted" style="font-size: 0.7rem;">Xem món &rarr;</a>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -81,7 +201,7 @@
                     <div class="mb-3 small">
                         <div class="row mb-2">
                             <div class="col-3 text-stone-500">Vận Chuyển:</div>
-                            <div class="col-9 text-stone-800"><i class="fa-solid fa-truck-ramp-box text-success me-1"></i>Xe chuyên dụng giao &amp; lắp ráp tận phòng (Miễn phí từ 2Tr)</div>
+                            <div class="col-9 text-stone-800"><i class="fa-solid fa-truck-ramp-box text-success me-1"></i>Đội xe tải FurniHome Logistics giao &amp; lắp ráp tận phòng (Miễn phí từ 2Tr)</div>
                         </div>
                         <div class="row mb-2">
                             <div class="col-3 text-stone-500">Bảo Hành:</div>
@@ -93,8 +213,8 @@
                         </div>
                     </div>
 
-                    <!-- Options: Colors & Sizes for Furniture / Appliances -->
-                    <div class="mb-4 small">
+                    <!-- Options: Chỉ hiển thị cho sản phẩm đơn lẻ (Ẩn với gói Combo) -->
+                    <div class="mb-4 small" th:if="${!isCombo}">
                         <div class="row align-items-center mb-3 option-group">
                             <div class="col-3 text-stone-500">Hoàn Thiện: <span class="selected-label fw-bold text-primary ms-1">Gỗ Tự Nhiên (Oak)</span></div>
                             <div class="col-9 d-flex gap-2 flex-wrap">
@@ -118,21 +238,22 @@
                         <input type="hidden" name="productId" th:value="${product.id}">
                         
                         <div class="row align-items-center mb-4 small">
-                            <div class="col-3 text-stone-500">Số Lượng:</div>
+                            <div class="col-3 text-stone-500" th:text="${isCombo ? 'Số Bộ Combo:' : 'Số Lượng:'}">Số Lượng:</div>
                             <div class="col-9 d-flex align-items-center gap-3">
                                 <div class="input-group input-group-sm" style="width: 130px;">
                                     <input type="number" name="quantity" class="form-control text-center rounded-3 fw-bold" value="1" min="1" th:max="${product.stockQuantity}">
                                 </div>
-                                <span class="text-stone-400" th:text="${product.stockQuantity} + ' sản phẩm có sẵn tại Showroom'">10 sản phẩm có sẵn tại Showroom</span>
+                                <span class="text-stone-400" th:text="${product.stockQuantity} + (${isCombo} ? ' bộ combo sẵn kho giao ngay' : ' sản phẩm có sẵn tại Showroom')">10 sản phẩm có sẵn</span>
                             </div>
                         </div>
 
-                        <div class="d-flex gap-3">
+                        <div class="d-flex gap-3 flex-wrap">
                             <button type="submit" class="btn btn-outline-primary btn-lg rounded-pill px-4 fw-bold shadow-sm" style="min-width: 200px;">
-                                <i class="fa-solid fa-cart-plus me-2"></i>Thêm Vào Giỏ Hàng
+                                <i class="fa-solid fa-cart-plus me-2"></i>
+                                <span th:text="${isCombo ? 'Thêm Trọn Bộ Vào Giỏ' : 'Thêm Vào Giỏ Hàng'}">Thêm Vào Giỏ Hàng</span>
                             </button>
                             <button type="submit" class="btn btn-primary btn-lg rounded-pill px-5 fw-bold shadow">
-                                Đặt Mua Ngay
+                                <span th:text="${isCombo ? 'Đặt Mua Trọn Bộ Ngay' : 'Đặt Mua Ngay'}">Đặt Mua Ngay</span>
                             </button>
                         </div>
                     </form>
@@ -140,197 +261,679 @@
             </div>
         </div>
 
-        <!-- Showroom Profile Header Card -->
-        <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mb-4">
-            <div class="row align-items-center g-4">
-                <div class="col-md-6 border-end border-md-end">
-                    <div class="d-flex align-items-center gap-3">
-                        <img th:if="${product.shop.logoUrl != null and !product.shop.logoUrl.isEmpty()}" th:src="${product.shop.logoUrl}" class="rounded-3 border p-1 shadow-2xs" style="width: 75px; height: 75px; object-fit: cover;" alt="Showroom Logo">
-                        <div th:if="${product.shop.logoUrl == null or product.shop.logoUrl.isEmpty()}" class="bg-amber-100 text-primary rounded-3 p-3 fs-2 d-flex align-items-center justify-content-center" style="width: 75px; height: 75px;">
-                            <i class="fa-solid fa-store"></i>
+        <!-- ========================================== -->
+
+    <!-- KHỐI ĐẶC BIỆT: CÁC SẢN PHẨM TRONG GÓI COMBO -->
+
+    <!-- ========================================== -->
+
+    <div th:if="${comboItems != null and !comboItems.isEmpty()}" class="card border-0 shadow-sm rounded-4 bg-white p-4 mb-4 border-top border-4 border-primary">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3 pb-3 border-bottom">
+
+            <div>
+
+                <h5 class="fw-bold mb-1 text-primary d-flex align-items-center gap-2">
+
+                    <i class="fa-solid fa-boxes-packing fs-4 text-warning"></i>
+
+                    <span>TRỌN BỘ SẢN PHẨM BAO GỒM TRONG GÓI COMBO NÀY</span>
+
+                </h5>
+
+                <small class="text-muted">Gói combo gồm <strong class="text-primary" th:text="${comboItems.size()}">3</strong> món sản phẩm nội thất chính hãng đồng bộ. Mua trọn bộ để nhận mức giá ưu đãi và miễn phí lắp đặt trọn gói.</small>
+
+            </div>
+
+            <div class="text-end" th:if="${totalRetailPrice != null and totalRetailPrice > product.price}">
+
+                <div class="small text-muted text-decoration-line-through" th:text="'Tổng giá mua lẻ: ' + ${#numbers.formatDecimal(totalRetailPrice, 0, 'COMMA', 0, 'POINT')} + '₫'">0₫</div>
+
+                <span class="badge bg-danger rounded-pill px-3 py-1 fs-6 shadow-xs">
+
+                    Tiết kiệm trọn gói: <strong th:text="${#numbers.formatDecimal(totalRetailPrice.subtract(product.price), 0, 'COMMA', 0, 'POINT')} + '₫'">0₫</strong>
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- Grid danh sách các sản phẩm con trong combo -->
+
+        <div class="row g-3">
+
+            <div class="col-md-6 col-lg-4" th:each="item : ${comboItems}">
+
+                <div class="card h-100 border rounded-4 p-3 bg-slate-50 hover-shadow transition">
+
+                    <div class="d-flex gap-3 align-items-center mb-2">
+
+                        <div class="position-relative flex-shrink-0">
+
+                            <img th:src="${item.subProduct.imageUrl != null ? item.subProduct.imageUrl : 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=200'}"
+
+                                 class="rounded-3 border object-fit-cover shadow-xs" style="width: 85px; height: 85px;"
+
+                                 th:alt="${item.subProduct.name}"
+
+                                 onerror="this.src='https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=200'">
+
+                            <span class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-danger border border-white"
+
+                                  style="font-size: 0.8rem;" th:text="'x' + ${item.quantity}">x1</span>
+
                         </div>
-                        <div>
-                            <span class="badge bg-warning text-dark mb-1"><i class="fa-solid fa-couch me-1"></i>Chi Nhánh Chuỗi FurniHome</span>
-                            <h5 class="fw-bold mb-1 text-stone-900" th:text="${product.shop.name}">FurniHome Grand Showroom</h5>
-                            <small class="text-stone-500 d-block mb-2"><i class="fa-solid fa-circle text-success me-1 fs-8"></i>Mở cửa: 08:00 - 21:30 hàng ngày</small>
-                            <div class="d-flex gap-2">
-                                <a th:href="'tel:' + ${product.shop.contactPhone}" class="btn btn-sm btn-outline-primary rounded-pill px-3"><i class="fa-solid fa-phone me-1"></i>Gọi Showroom</a>
-                                <a th:href="@{/shops/{id}(id=${product.shop.id})}" class="btn btn-sm btn-light rounded-pill px-3 border"><i class="fa-solid fa-store me-1"></i>Xem Kho Showroom</a>
+
+                        <div class="flex-grow-1">
+
+                            <span class="badge bg-secondary-subtle text-secondary small mb-1" th:text="${item.subProduct.category != null ? item.subProduct.category.name : 'Nội thất'}">Phòng khách</span>
+
+                            <h6 class="fw-bold mb-1 text-dark line-clamp-2" style="font-size: 0.95rem;">
+
+                                <a th:href="@{/products/{id}(id=${item.subProduct.id})}" class="text-decoration-none text-dark hover-primary" th:text="${item.subProduct.name}">Tên sản phẩm con</a>
+
+                            </h6>
+
+                            <div class="d-flex align-items-baseline gap-2">
+
+                                <span class="small text-muted">Giá mua lẻ:</span>
+
+                                <strong class="text-primary small" th:text="${#numbers.formatDecimal(item.subProduct.price, 0, 'COMMA', 0, 'POINT')} + '₫'">0₫</strong>
+
                             </div>
+
                         </div>
+
                     </div>
+
+                    <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center small text-muted">
+
+                        <span th:text="${item.notes != null && !item.notes.isEmpty() ? item.notes : 'Quy cách chuẩn chính hãng'}">Chính hãng</span>
+
+                        <a th:href="@{/products/{id}(id=${item.subProduct.id})}" class="text-decoration-none text-primary fw-semibold" target="_blank">
+
+                            Xem chi tiết &rarr;
+
+                        </a>
+
+                    </div>
+
                 </div>
 
-                <div class="col-md-6">
-                    <div class="row g-3 small text-stone-600">
-                        <div class="col-6">
-                            <span><i class="fa-solid fa-location-dot text-danger me-1"></i>Địa chỉ: <strong class="text-stone-900" th:text="${product.shop.address}">Hà Nội</strong></span>
-                        </div>
-                        <div class="col-6">
-                            <span><i class="fa-solid fa-envelope text-primary me-1"></i>Email: <strong class="text-stone-900" th:text="${product.shop.contactEmail}">contact@furnihome.vn</strong></span>
-                        </div>
-                        <div class="col-6">
-                            <span><i class="fa-solid fa-truck-fast text-success me-1"></i>Lắp đặt: <strong class="text-success">Trong 24 giờ</strong></span>
-                        </div>
-                        <div class="col-6">
-                            <span><i class="fa-solid fa-compass-drafting text-warning me-1"></i>Tư vấn KTS: <strong class="text-primary">Miễn phí 3D</strong></span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Product Specifications & Description Card -->
-        <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mb-4">
-            <h5 class="fw-bold mb-3 text-slate-900 border-bottom pb-2"><i class="fa-solid fa-circle-info me-2 text-primary"></i>CHI TIẾT SẢN PHẨM</h5>
-            
-            <div class="table-responsive mb-4">
-                <table class="table table-borderless small align-middle">
-                    <tbody>
-                        <tr>
-                            <td class="text-slate-500" style="width: 180px;">Danh Mục:</td>
-                            <td><a th:href="@{/products(categoryId=${product.category.id})}" class="text-decoration-none text-primary fw-semibold" th:text="${product.category.name}">Danh Mục</a></td>
-                        </tr>
-                        <tr>
-                            <td class="text-slate-500">Thương Hiệu / Shop:</td>
-                            <td><a th:href="@{/shops/{id}(id=${product.shop.id})}" class="text-decoration-none text-primary fw-semibold" th:text="${product.shop.name}">Shop Name</a></td>
-                        </tr>
-                        <tr>
-                            <td class="text-slate-500">Xuất Xứ:</td>
-                            <td>Việt Nam / Chính Hãng</td>
-                        </tr>
-                        <tr>
-                            <td class="text-slate-500">Gửi Từ:</td>
-                            <td th:text="${product.shop.address}">Thành phố Hà Nội</td>
-                        </tr>
-                    </tbody>
-                </table>
             </div>
 
-            <h5 class="fw-bold mb-3 text-slate-900 border-bottom pb-2"><i class="fa-solid fa-file-text me-2 text-primary"></i>MÔ TẢ SẢN PHẨM</h5>
-            <p class="text-slate-700 leading-relaxed mb-4" th:text="${product.description}">Mô tả chi tiết sản phẩm...</p>
-
-            <!-- Customer Reviews Section -->
-            <h5 class="fw-bold mb-3 text-slate-900 border-bottom pb-2 mt-4"><i class="fa-solid fa-comments me-2 text-primary"></i>ĐÁNH GIÁ TỪ KHÁCH HÀNG</h5>
-            
-            <div th:if="${reviews != null and !reviews.isEmpty()}" class="d-flex flex-column gap-3 mb-4">
-                <div th:each="rev : ${reviews}" class="p-3 bg-slate-50 rounded-3 border">
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <div class="fw-bold text-slate-900" th:text="${rev.user.fullName}">Khách hàng</div>
-                        <div class="text-amber-500 small">
-                            <i class="fa-solid fa-star" th:each="i : ${#numbers.sequence(1, rev.rating)}"></i>
-                        </div>
-                    </div>
-                    <p class="mb-1 text-slate-700 small" th:text="${rev.comment}">Nội dung đánh giá</p>
-                    <small class="text-muted" th:text="${#temporals.format(rev.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2026</small>
-                </div>
-            </div>
-            <div th:if="${reviews == null or reviews.isEmpty()}" class="alert alert-light border small text-muted mb-4">
-                Chưa có đánh giá nào cho sản phẩm này. Hãy là người đầu tiên trải nghiệm và để lại đánh giá!
-            </div>
-
-            <!-- Review Submission Form -->
-            <div sec:authorize="isAuthenticated()" class="p-3 bg-blue-50 border border-blue-200 rounded-3">
-                <h6 class="fw-bold text-primary mb-2"><i class="fa-solid fa-pen-to-square me-1"></i>Viết đánh giá của bạn</h6>
-                <form action="/customer/reviews/add" method="post">
-                    <input type="hidden" name="productId" th:value="${product.id}">
-                    <div class="row g-2 align-items-center mb-2">
-                        <div class="col-auto"><label class="col-form-label small font-semibold">Số sao đánh giá:</label></div>
-                        <div class="col-auto">
-                            <select name="rating" class="form-select form-select-sm fw-bold text-amber-600">
-                                <option value="5">⭐⭐⭐⭐⭐ (5 sao - Tuyệt vời)</option>
-                                <option value="4">⭐⭐⭐⭐ (4 sao - Rất tốt)</option>
-                                <option value="3">⭐⭐⭐ (3 sao - Bình thường)</option>
-                                <option value="2">⭐⭐ (2 sao - Tạm được)</option>
-                                <option value="1">⭐ (1 sao - Kém)</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="mb-2">
-                        <textarea name="comment" class="form-control form-control-sm" rows="2" placeholder="Chia sẻ nhận xét của bạn về chất lượng sản phẩm..." required></textarea>
-                    </div>
-                    <button type="submit" class="btn btn-sm btn-primary rounded-pill px-4 fw-bold"><i class="fa-solid fa-paper-plane me-1"></i>Gửi Đánh Giá</button>
-                </form>
-            </div>
-        </div>
-
-        <!-- Related Block 1: Các sản phẩm khác của Shop -->
-        <div class="mb-5" th:if="${shopProducts != null and !shopProducts.isEmpty()}">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold text-slate-900 mb-0"><i class="fa-solid fa-store me-2 text-primary"></i>CÁC SẢN PHẨM KHÁC CỦA SHOP</h5>
-                <a th:href="@{/shops/{id}(id=${product.shop.id})}" class="btn btn-sm btn-outline-primary rounded-pill fw-semibold">Xem tất cả từ shop <i class="fa-solid fa-arrow-right ms-1"></i></a>
-            </div>
-
-            <div class="row g-3">
-                <div class="col-6 col-md-4 col-lg-2" th:each="p : ${shopProducts}">
-                    <div class="card card-product h-100 shadow-sm border-0 position-relative" style="cursor: pointer;" th:onclick="'window.location.href=\'/products/' + ${p.id} + '\''">
-                        <img th:src="${p.imageUrl}" class="product-img" style="height: 140px;" alt="Prod">
-                        <div class="card-body p-2 d-flex flex-column">
-                            <h6 class="card-title text-truncate fw-bold mb-1" style="font-size: 0.8rem;" th:text="${p.name}">Product Name</h6>
-                            <span class="price-text text-primary fw-bold" style="font-size: 0.85rem;" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Related Block 2: Các sản phẩm tương tự cùng Danh Mục -->
-        <div class="mb-5" th:if="${categoryProducts != null and !categoryProducts.isEmpty()}">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold text-slate-900 mb-0"><i class="fa-solid fa-tags me-2 text-primary"></i>SẢN PHẨM TƯƠNG TỰ CÓ CÙNG DANH MỤC</h5>
-                <a th:href="@{/products(categoryId=${product.category.id})}" class="btn btn-sm btn-outline-primary rounded-pill fw-semibold">Xem danh mục <i class="fa-solid fa-arrow-right ms-1"></i></a>
-            </div>
-
-            <div class="row g-3">
-                <div class="col-6 col-md-4 col-lg-2" th:each="p : ${categoryProducts}">
-                    <div class="card card-product h-100 shadow-sm border-0 position-relative" style="cursor: pointer;" th:onclick="'window.location.href=\'/products/' + ${p.id} + '\''">
-                        <img th:src="${p.imageUrl}" class="product-img" style="height: 140px;" alt="Prod">
-                        <div class="card-body p-2 d-flex flex-column">
-                            <h6 class="card-title text-truncate fw-bold mb-1" style="font-size: 0.8rem;" th:text="${p.name}">Product Name</h6>
-                            <span class="price-text text-primary fw-bold" style="font-size: 0.85rem;" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
         </div>
 
     </div>
 
+
+
+    <!-- Showroom Profile Header Card -->
+
+        <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mb-4">
+
+            <div class="row align-items-center g-4">
+
+                <div class="col-md-6 border-end border-md-end">
+
+                    <div class="d-flex align-items-center gap-3">
+
+                        <img th:if="${product.shop.logoUrl != null and !product.shop.logoUrl.isEmpty()}" th:src="${product.shop.logoUrl}" class="rounded-3 border p-1 shadow-2xs" style="width: 75px; height: 75px; object-fit: cover;" alt="Showroom Logo">
+
+                        <div th:if="${product.shop.logoUrl == null or product.shop.logoUrl.isEmpty()}" class="bg-amber-100 text-primary rounded-3 p-3 fs-2 d-flex align-items-center justify-content-center" style="width: 75px; height: 75px;">
+
+                            <i class="fa-solid fa-store"></i>
+
+                        </div>
+
+                        <div>
+
+                            <span class="badge bg-warning text-dark mb-1"><i class="fa-solid fa-couch me-1"></i>Chi Nhánh Chuỗi FurniHome</span>
+
+                            <h5 class="fw-bold mb-1 text-stone-900" th:text="${product.shop.name}">FurniHome Grand Showroom</h5>
+
+                            <small class="text-stone-500 d-block mb-2"><i class="fa-solid fa-circle text-success me-1 fs-8"></i>Mở cửa: 08:00 - 21:30 hàng ngày</small>
+
+                            <div class="d-flex gap-2">
+
+                                <a th:href="'tel:' + ${product.shop.contactPhone}" class="btn btn-sm btn-outline-primary rounded-pill px-3"><i class="fa-solid fa-phone me-1"></i>Gọi Showroom</a>
+
+                                <a th:href="@{/shops/{id}(id=${product.shop.id})}" class="btn btn-sm btn-light rounded-pill px-3 border"><i class="fa-solid fa-store me-1"></i>Xem Kho Showroom</a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="col-md-6">
+
+                    <div class="row g-3 small text-stone-600">
+
+                        <div class="col-6">
+
+                            <span><i class="fa-solid fa-location-dot text-danger me-1"></i>Địa chỉ: <strong class="text-stone-900" th:text="${product.shop.address}">Hà Nội</strong></span>
+
+                        </div>
+
+                        <div class="col-6">
+
+                            <span><i class="fa-solid fa-envelope text-primary me-1"></i>Email: <strong class="text-stone-900" th:text="${product.shop.contactEmail}">contact@furnihome.vn</strong></span>
+
+                        </div>
+
+                        <div class="col-6">
+
+                            <span><i class="fa-solid fa-truck-fast text-success me-1"></i>Lắp đặt: <strong class="text-success">Trong 24 giờ</strong></span>
+
+                        </div>
+
+                        <div class="col-6">
+
+                            <span><i class="fa-solid fa-compass-drafting text-warning me-1"></i>Tư vấn KTS: <strong class="text-primary">Miễn phí 3D</strong></span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- Product Specifications & Description Card -->
+
+        <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mb-4">
+
+            <h5 class="fw-bold mb-3 text-slate-900 border-bottom pb-2"><i class="fa-solid fa-circle-info me-2 text-primary"></i>CHI TIẾT SẢN PHẨM</h5>
+
+            
+
+            <div class="table-responsive mb-4">
+
+                <table class="table table-borderless small align-middle">
+
+                    <tbody>
+
+                        <tr>
+
+                            <td class="text-slate-500" style="width: 180px;">Danh Mục:</td>
+
+                            <td><a th:href="@{/products(categoryId=${product.category.id})}" class="text-decoration-none text-primary fw-semibold" th:text="${product.category.name}">Danh Mục</a></td>
+
+                        </tr>
+
+                        <tr>
+
+                            <td class="text-slate-500">Thương Hiệu / Shop:</td>
+
+                            <td><a th:href="@{/shops/{id}(id=${product.shop.id})}" class="text-decoration-none text-primary fw-semibold" th:text="${product.shop.name}">Shop Name</a></td>
+
+                        </tr>
+
+                        <tr>
+
+                            <td class="text-slate-500">Xuất Xứ:</td>
+
+                            <td>Việt Nam / Chính Hãng</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <td class="text-slate-500">Gửi Từ:</td>
+
+                            <td th:text="${product.shop.address}">Thành phố Hà Nội</td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+
+            <h5 class="fw-bold mb-3 text-slate-900 border-bottom pb-2"><i class="fa-solid fa-file-text me-2 text-primary"></i>MÔ TẢ SẢN PHẨM</h5>
+
+            <p class="text-slate-700 leading-relaxed mb-4" th:text="${product.description}">Mô tả chi tiết sản phẩm...</p>
+
+
+
+                        <!-- 2.3. Quản Lý Combo Sản Phẩm (FurniHome Combo Deals) -->
+
+            <div class="p-3 mb-4 rounded-4 border bg-gradient" style="background: linear-gradient(135deg, #fffbeb, #fef3c7); border-color: #fde68a !important;">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+
+                    <div class="d-flex align-items-center gap-2">
+
+                        <span class="badge rounded-pill bg-danger px-3 py-2 fw-bold text-white shadow-xs">
+
+                            <i class="fa-solid fa-layer-group me-1"></i>COMBO TIẾT KIỆM
+
+                        </span>
+
+                        <h6 class="fw-bold text-stone-900 mb-0">Gói Combo Nội Thất Đồng Bộ (Giảm Thêm 15%)</h6>
+
+                    </div>
+
+                    <span class="badge bg-warning text-dark fw-bold">Mã Combo: CB-<span th:text="${product.id}">101</span></span>
+
+                </div>
+
+                <p class="small text-stone-600 mb-3">
+
+                    Khi mua <strong class="text-stone-900" th:text="${product.name}">Sản phẩm</strong> cùng các phụ kiện nội thất hoặc thiết bị thông minh cùng bộ tại Showroom FurniHome Hà Nội, quý khách được chiết khấu thêm <strong>15% trên tổng hóa đơn</strong> và miễn phí 100% chi phí lắp đặt, căn chỉnh tại nhà.
+
+                </p>
+
+                <div class="row g-2 align-items-center">
+
+                    <div class="col-md-7">
+
+                        <div class="d-flex align-items-center gap-2">
+
+                            <div class="p-2 bg-white rounded-3 border text-center shadow-2xs" style="width: 80px;">
+
+                                <img th:src="${product.imageUrl}" class="rounded-2" style="width: 60px; height: 60px; object-fit: cover;" th:alt="${product.name}">
+
+                                <div class="text-truncate small fw-bold mt-1" style="font-size: 10px;" th:text="${product.name}">Sản phẩm gốc</div>
+
+                            </div>
+
+                            <div class="fs-4 text-warning fw-bold">+</div>
+
+                            <div class="p-2 bg-white rounded-3 border text-center shadow-2xs" style="width: 80px;" th:if="${categoryProducts != null and !categoryProducts.isEmpty()}">
+
+                                <img th:src="${categoryProducts[0].imageUrl}" class="rounded-2" style="width: 60px; height: 60px; object-fit: cover;" alt="Combo item">
+
+                                <div class="text-truncate small fw-bold mt-1" style="font-size: 10px;" th:text="${categoryProducts[0].name}">Mua kèm</div>
+
+                            </div>
+
+                            <div class="fs-4 text-warning fw-bold">=</div>
+
+                            <div class="ms-2">
+
+                                <div class="small text-muted text-decoration-line-through">Giá gốc: <span th:text="${#numbers.formatDecimal(product.price * 1.5, 0, 'POINT', 0, 'COMMA') + ' đ'}"></span></div>
+
+                                <div class="fw-extrabold text-danger fs-6">Combo: <span th:text="${#numbers.formatDecimal(product.price * 1.25, 0, 'POINT', 0, 'COMMA') + ' đ'}"></span></div>
+
+                                <span class="badge bg-success small" style="font-size: 10px;">Tiết kiệm ngay 15%</span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-5 text-md-end mt-2 mt-md-0">
+
+                        <form action="/cart/add" method="post" class="d-inline">
+
+                            <input type="hidden" name="productId" th:value="${product.id}">
+
+                            <input type="hidden" name="quantity" value="1">
+
+                            <button type="submit" class="btn btn-warning rounded-pill px-4 fw-bold shadow-xs">
+
+                                <i class="fa-solid fa-cart-arrow-down me-1"></i>Đặt Mua Cả Combo
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- Customer Reviews Section -->
+
+            <h5 class="fw-bold mb-3 text-slate-900 border-bottom pb-2 mt-4"><i class="fa-solid fa-comments me-2 text-primary"></i>ĐÁNH GIÁ TỪ KHÁCH HÀNG</h5>
+
+            
+
+            <div th:if="${reviews != null and !reviews.isEmpty()}" class="d-flex flex-column gap-3 mb-4">
+
+                <div th:each="rev : ${reviews}" class="p-3 bg-slate-50 rounded-3 border">
+
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+
+                        <div class="fw-bold text-slate-900" th:text="${rev.user.fullName}">Khách hàng</div>
+
+                        <div class="text-amber-500 small">
+
+                            <i class="fa-solid fa-star" th:each="i : ${#numbers.sequence(1, rev.rating)}"></i>
+
+                        </div>
+
+                    </div>
+
+                    <p class="mb-1 text-slate-700 small" th:text="${rev.comment}">Nội dung đánh giá</p>
+
+                    <small class="text-muted" th:text="${#temporals.format(rev.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2026</small>
+
+                </div>
+
+            </div>
+
+            <div th:if="${reviews == null or reviews.isEmpty()}" class="alert alert-light border small text-muted mb-4">
+
+                Chưa có đánh giá nào cho sản phẩm này. Hãy là người đầu tiên trải nghiệm và để lại đánh giá!
+
+            </div>
+
+
+
+            <!-- Review Submission Form -->
+
+            <div sec:authorize="isAuthenticated()" class="p-3 bg-blue-50 border border-blue-200 rounded-3">
+
+                <h6 class="fw-bold text-primary mb-2"><i class="fa-solid fa-pen-to-square me-1"></i>Viết đánh giá của bạn</h6>
+
+                <form action="/customer/reviews/add" method="post">
+
+                    <input type="hidden" name="productId" th:value="${product.id}">
+
+                    <div class="row g-2 align-items-center mb-2">
+
+                        <div class="col-auto"><label class="col-form-label small font-semibold">Số sao đánh giá:</label></div>
+
+                        <div class="col-auto">
+
+                            <select name="rating" class="form-select form-select-sm fw-bold text-amber-600">
+
+                                <option value="5">⭐⭐⭐⭐⭐ (5 sao - Tuyệt vời)</option>
+
+                                <option value="4">⭐⭐⭐⭐ (4 sao - Rất tốt)</option>
+
+                                <option value="3">⭐⭐⭐ (3 sao - Bình thường)</option>
+
+                                <option value="2">⭐⭐ (2 sao - Tạm được)</option>
+
+                                <option value="1">⭐ (1 sao - Kém)</option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <div class="mb-2">
+
+                        <textarea name="comment" class="form-control form-control-sm" rows="2" placeholder="Chia sẻ nhận xét của bạn về chất lượng sản phẩm..." required></textarea>
+
+                    </div>
+
+                    <button type="submit" class="btn btn-sm btn-primary rounded-pill px-4 fw-bold"><i class="fa-solid fa-paper-plane me-1"></i>Gửi Đánh Giá</button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- Related Block 1: Các sản phẩm khác của Shop -->
+
+        <div class="mb-5" th:if="${shopProducts != null and !shopProducts.isEmpty()}">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                <h5 class="fw-bold text-slate-900 mb-0"><i class="fa-solid fa-store me-2 text-primary"></i>CÁC SẢN PHẨM KHÁC CỦA SHOP</h5>
+
+                <a th:href="@{/shops/{id}(id=${product.shop.id})}" class="btn btn-sm btn-outline-primary rounded-pill fw-semibold">Xem tất cả từ shop <i class="fa-solid fa-arrow-right ms-1"></i></a>
+
+            </div>
+
+
+
+            <div class="row g-3">
+
+                <div class="col-6 col-md-4 col-lg-2" th:each="p : ${shopProducts}">
+
+                    <div class="card card-product h-100 shadow-sm border-0 position-relative" style="cursor: pointer;" th:onclick="'window.location.href=\'/products/' + ${p.id} + '\''">
+
+                        <img th:src="${p.imageUrl}" class="product-img" style="height: 140px;" alt="Prod">
+
+                        <div class="card-body p-2 d-flex flex-column">
+
+                            <h6 class="card-title text-truncate fw-bold mb-1" style="font-size: 0.8rem;" th:text="${p.name}">Product Name</h6>
+
+                            <span class="price-text text-primary fw-bold" style="font-size: 0.85rem;" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- Related Block 2: Các sản phẩm tương tự cùng Danh Mục -->
+
+        <div class="mb-5" th:if="${categoryProducts != null and !categoryProducts.isEmpty()}">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                <h5 class="fw-bold text-slate-900 mb-0"><i class="fa-solid fa-tags me-2 text-primary"></i>SẢN PHẨM TƯƠNG TỰ CÓ CÙNG DANH MỤC</h5>
+
+                <a th:href="@{/products(categoryId=${product.category.id})}" class="btn btn-sm btn-outline-primary rounded-pill fw-semibold">Xem danh mục <i class="fa-solid fa-arrow-right ms-1"></i></a>
+
+            </div>
+
+
+
+            <div class="row g-3">
+
+                <div class="col-6 col-md-4 col-lg-2" th:each="p : ${categoryProducts}">
+
+                    <div class="card card-product h-100 shadow-sm border-0 position-relative" style="cursor: pointer;" th:onclick="'window.location.href=\'/products/' + ${p.id} + '\''">
+
+                        <img th:src="${p.imageUrl}" class="product-img" style="height: 140px;" alt="Prod">
+
+                        <div class="card-body p-2 d-flex flex-column">
+
+                            <h6 class="card-title text-truncate fw-bold mb-1" style="font-size: 0.8rem;" th:text="${p.name}">Product Name</h6>
+
+                            <span class="price-text text-primary fw-bold" style="font-size: 0.85rem;" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+    </div>
+
+
+
+
+        <!-- ============================================================== -->
+        <!-- AI RECOMMENDATION SECTION: HYBRID DATA MINING & AI ADVISOR    -->
+        <!-- ============================================================== -->
+        <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mb-5 border-top border-4 border-warning">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4 pb-3 border-bottom">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="badge bg-warning text-dark px-2 py-1 rounded-pill small fw-bold">
+                            <i class="fa-solid fa-wand-magic-sparkles me-1"></i> FurniAI Engine
+                        </span>
+                        <h4 class="fw-bold mb-0 text-slate-900">Gợi Ý Mua Sắm Thông Minh Cùng Chuyên Gia Nội Thất</h4>
+                    </div>
+                    <small class="text-muted">Được tính toán bởi thuật toán Khai phá dữ liệu (Apriori Market Basket) &amp; Độ tương đồng Cosine kết hợp mô hình AI tư vấn cục bộ</small>
+                </div>
+                <button type="button" class="btn btn-warning rounded-pill px-4 fw-semibold text-white shadow-xs" onclick="toggleFurniBot(); sendFurniBotChip('Tư vấn cho tôi về sản phẩm này');" style="background-color: #ea580c !important; border: none;">
+                    <i class="fa-solid fa-comments me-2"></i> Trò chuyện với FurniBot
+                </button>
+            </div>
+
+            <!-- Tab 1: Khách hàng thường mua cùng (Apriori Algorithm) -->
+            <div th:if="${frequentlyBoughtProducts != null and !frequentlyBoughtProducts.isEmpty()}" class="mb-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h6 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-bag-shopping text-warning fs-5"></i>
+                        <span>Thường được mua cùng (Thuật toán Apriori)</span>
+                        <span class="badge bg-danger-subtle text-danger rounded-pill small ms-1">Ưu đãi Combo</span>
+                    </h6>
+                    <small class="text-muted">Khách đặt sản phẩm này cũng đồng thời đặt kèm</small>
+                </div>
+                <div class="row g-3">
+                    <div class="col-6 col-md-4 col-lg-3" th:each="p : ${frequentlyBoughtProducts}">
+                        <div class="card card-product h-100 shadow-sm border rounded-3 p-2 bg-slate-50 hover-shadow transition" style="cursor: pointer;" th:onclick="'window.location.href='/products/' + ${p.id} + '''">
+                            <div class="position-relative overflow-hidden rounded-2 mb-2 bg-white" style="height: 140px;">
+                                <img th:src="${p.imageUrl}" class="w-100 h-100 object-fit-cover" th:alt="${p.name}" onerror="this.src='https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=300'">
+                                <span class="position-absolute top-0 start-0 m-2 badge bg-warning text-dark shadow-xs" style="font-size: 10px;">
+                                    <i class="fa-solid fa-link me-1"></i>Mua kèm
+                                </span>
+                            </div>
+                            <h6 class="fw-bold text-dark line-clamp-2 mb-1" style="font-size: 0.9rem;" th:text="${p.name}">Tên sản phẩm</h6>
+                            <div class="d-flex justify-content-between align-items-center mt-auto pt-1">
+                                <span class="text-primary fw-bold" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + '₫'">0₫</span>
+                                <span class="badge bg-secondary-subtle text-secondary small" th:text="${p.category != null ? p.category.name : 'Nội thất'}">Phòng khách</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Sản phẩm tương đồng phong cách & vật liệu (Cosine Similarity) -->
+            <div th:if="${aiRecommendedProducts != null and !aiRecommendedProducts.isEmpty()}">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h6 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-shapes text-primary fs-5"></i>
+                        <span>Đồng điệu về vật liệu &amp; phân khúc giá (Cosine Similarity)</span>
+                        <span class="badge bg-primary-subtle text-primary rounded-pill small ms-1">Độ tương thích cao</span>
+                    </h6>
+                    <small class="text-muted">Tính theo tỷ lệ chất liệu, danh mục và khoảng giá</small>
+                </div>
+                <div class="row g-3">
+                    <div class="col-6 col-md-4 col-lg-3" th:each="p : ${aiRecommendedProducts}">
+                        <div class="card card-product h-100 shadow-sm border rounded-3 p-2 bg-slate-50 hover-shadow transition" style="cursor: pointer;" th:onclick="'window.location.href='/products/' + ${p.id} + '''">
+                            <div class="position-relative overflow-hidden rounded-2 mb-2 bg-white" style="height: 140px;">
+                                <img th:src="${p.imageUrl}" class="w-100 h-100 object-fit-cover" th:alt="${p.name}" onerror="this.src='https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=300'">
+                                <span class="position-absolute top-0 start-0 m-2 badge bg-primary shadow-xs" style="font-size: 10px;">
+                                    <i class="fa-solid fa-percent me-1"></i>Hợp phong cách
+                                </span>
+                            </div>
+                            <h6 class="fw-bold text-dark line-clamp-2 mb-1" style="font-size: 0.9rem;" th:text="${p.name}">Tên sản phẩm</h6>
+                            <div class="d-flex justify-content-between align-items-center mt-auto pt-1">
+                                <span class="text-primary fw-bold" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + '₫'">0₫</span>
+                                <span class="badge bg-secondary-subtle text-secondary small" th:text="${p.material != null ? p.material : 'Chất liệu cao cấp'}">Gỗ sồi</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        window.currentProductId = /*[[${product.id}]]*/ null;
+        window.currentProductName = /*[[${product.name}]]*/ '';
+        /*]]>*/
+    </script>
     <script>
+
         function changeMainImage(thumbElement) {
+
             const mainImg = document.getElementById('mainProductImg');
+
             if (mainImg && thumbElement) {
+
                 mainImg.src = thumbElement.src;
+
                 
+
                 document.querySelectorAll('.gallery-thumb').forEach(thumb => {
+
                     thumb.classList.remove('border-primary', 'border-2', 'shadow-sm', 'opacity-100');
+
                     thumb.classList.add('opacity-75');
+
                 });
+
                 thumbElement.classList.add('border-primary', 'border-2', 'shadow-sm', 'opacity-100');
+
                 thumbElement.classList.remove('opacity-75');
+
             }
+
         }
+
+
 
         function selectOption(buttonElement, groupType) {
+
             if (!buttonElement) return;
+
             const container = buttonElement.closest('.option-group');
+
             if (container) {
+
                 container.querySelectorAll('.option-btn').forEach(btn => {
+
                     btn.classList.remove('btn-primary', 'text-white', 'active', 'shadow-sm');
+
                     btn.classList.add('btn-outline-secondary');
+
                 });
+
                 
+
                 buttonElement.classList.remove('btn-outline-secondary');
+
                 buttonElement.classList.add('btn-primary', 'text-white', 'active', 'shadow-sm');
 
+
+
                 const labelSpan = container.querySelector('.selected-label');
+
                 if (labelSpan) {
+
                     labelSpan.textContent = buttonElement.textContent.trim();
+
                 }
+
             }
+
         }
+
     </script>
 
+
+
     <div th:replace="~{layout/main :: footer}"></div>
+
 </body>
+
 </html>
+

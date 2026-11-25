@@ -5,17 +5,57 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${title} + ' - ' + (${siteSetting != null ? siteSetting.siteName : 'FurniHome - Chuỗi Nội Thất & Thiết Bị Gia Dụng'})">FurniHome - Chuỗi Nội Thất & Thiết Bị Gia Dụng</title>
-    <!-- Google Fonts Inter & Outfit -->
+    <!-- Fast Local Bootstrap 5 (Zero CDN Render-blocking Delay) -->
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Local Bootstrap JS -->
+    <script src="/js/bootstrap.bundle.min.js"></script>
+
+    <!-- FontAwesome 6 Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+
+    <!-- Google Fonts Inter & Outfit (Non-blocking display:swap) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <!-- Bootstrap 5 CSS (Dual CDNs for maximum reliability) -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
-    <!-- FontAwesome 6 Icons -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
     
     <style>
+        
+        /* 100% Bulletproof Native Dropdown Styling */
+        .dropdown {
+            position: relative !important;
+        }
+        .dropdown-menu {
+            display: none;
+            position: absolute !important;
+            top: 100% !important;
+            margin-top: 8px !important;
+            z-index: 9999 !important;
+            border-radius: 14px !important;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.08) !important;
+            background-color: #ffffff !important;
+            padding: 8px 6px !important;
+        }
+        .dropdown-menu.show {
+            display: block !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+        .dropdown-menu-end {
+            right: 0 !important;
+            left: auto !important;
+        }
+        .dropdown-item {
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 13.5px;
+            padding: 8px 12px;
+            transition: all 0.15s ease;
+        }
+        .dropdown-item:hover {
+            background-color: #fff7ed !important;
+            color: #ea580c !important;
+        }
+
         :root {
             /* Warm Amber Wood & Sleek Slate Interior Palette */
             --primary-color: #ea580c;
@@ -317,6 +357,29 @@
                 </form>
 
                 <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center gap-2">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle fw-semibold d-flex align-items-center gap-2 text-stone-800 px-2" href="javascript:void(0)" id="navbarCategoryDropdown" role="button" aria-expanded="false" style="font-size: 14px;">
+                            <i class="fa-solid fa-layer-group" style="color: #ea580c; font-size: 15px;"></i>
+                            <span>Danh Mục</span>
+                        </a>
+                        <ul class="dropdown-menu shadow border-0 rounded-4 mt-2" id="categoryDropdownMenu" aria-labelledby="navbarCategoryDropdown" style="min-width: 270px;">
+                            <li><a class="dropdown-item py-2 fw-bold text-primary" href="/products"><i class="fa-solid fa-border-all me-2"></i>Tất Cả Sản Phẩm (50)</a></li>
+                            <li><hr class="dropdown-divider my-1"></li>
+                            <li><a class="dropdown-item py-2" href="/products?categoryId=1"><i class="fa-solid fa-couch me-2 text-warning"></i>Nội Thất Phòng Khách</a></li>
+                            <li><a class="dropdown-item py-2" href="/products?categoryId=2"><i class="fa-solid fa-bed me-2 text-warning"></i>Nội Thất Phòng Ngủ</a></li>
+                            <li><a class="dropdown-item py-2" href="/products?categoryId=3"><i class="fa-solid fa-utensils me-2 text-warning"></i>Bếp &amp; Phòng Ăn</a></li>
+                            <li><a class="dropdown-item py-2" href="/products?categoryId=4"><i class="fa-solid fa-briefcase me-2 text-warning"></i>Bàn Ghế Làm Việc</a></li>
+                            <li><a class="dropdown-item py-2" href="/products?categoryId=5"><i class="fa-solid fa-robot me-2 text-warning"></i>Gia Dụng &amp; Smarthome</a></li>
+                            <li><a class="dropdown-item py-2" href="/products?categoryId=6"><i class="fa-solid fa-lightbulb me-2 text-warning"></i>Đèn &amp; Trang Trí Decor</a></li>
+                            <li><hr class="dropdown-divider my-1"></li>
+                            <li>
+                                <a class="dropdown-item py-2 fw-bold text-danger d-flex align-items-center justify-content-between" href="/products?categoryId=7">
+                                    <span><i class="fa-solid fa-tags me-2 text-danger"></i>Combo Nội Thất &amp; Gia Dụng</span>
+                                    <span class="badge bg-danger text-white rounded-pill ms-2" style="font-size: 10px;">HOT</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
                     <li class="nav-item">
                         <a class="nav-link fw-semibold d-flex align-items-center gap-2 text-stone-800 px-2" href="/products" style="font-size: 14px;">
                             <i class="fa-solid fa-store" style="color: #ea580c; font-size: 15px;"></i>
@@ -346,37 +409,114 @@
                         </a>
                     </li>
 
-                    <!-- Authenticated User Menu -->
+                    <!-- Authenticated User Menu (Dropdown Điều Hướng Cá Nhân) -->
                     <li class="nav-item dropdown ms-2" sec:authorize="isAuthenticated()">
-                        <a class="nav-link dropdown-toggle text-slate-800 fw-semibold bg-white rounded-pill px-3 py-1 border shadow-xs" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <a class="nav-link dropdown-toggle text-slate-800 fw-semibold bg-white rounded-pill px-3 py-1 border shadow-xs d-inline-flex align-items-center gap-1" href="javascript:void(0)" id="navbarUserDropdown" role="button" aria-expanded="false">
                             <i class="fa-solid fa-circle-user me-1 text-primary"></i>
                             <span sec:authentication="name">User</span>
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 mt-2">
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 mt-2 py-2" id="userDropdownMenu" aria-labelledby="navbarUserDropdown" style="min-width: 250px;">
+                            <!-- User Info Header -->
+                            <li class="px-3 py-2 border-bottom mb-2 bg-light rounded-top-4">
+                                <small class="text-muted d-block" style="font-size: 11px;">Tài khoản đăng nhập:</small>
+                                <strong class="text-dark d-flex align-items-center gap-1">
+                                    <i class="fa-solid fa-circle-check text-success" style="font-size: 12px;"></i>
+                                    <span sec:authentication="name">User</span>
+                                </strong>
+                            </li>
+
+                            <!-- Admin Management Links -->
                             <li sec:authorize="hasAuthority('ROLE_ADMIN')">
                                 <a class="dropdown-item fw-bold text-danger py-2" href="/admin/dashboard"><i class="fa-solid fa-user-shield me-2"></i>Tổng Quản Trị Hệ Thống</a>
                             </li>
-                            <li sec:authorize="hasAuthority('ROLE_VENDOR')">
-                                <a class="dropdown-item fw-bold text-primary py-2" href="/vendor/dashboard"><i class="fa-solid fa-store me-2"></i>Quản Lý Showroom Chi Nhánh</a>
+                            <li sec:authorize="hasAuthority('ROLE_ADMIN')">
+                                <a class="dropdown-item py-2" href="/admin/products"><i class="fa-solid fa-box-open me-2 text-primary"></i>Quản Lý Sản Phẩm Sàn</a>
                             </li>
-                            <li sec:authorize="hasAuthority('ROLE_CUSTOMER')">
-                                <a class="dropdown-item py-2" href="/customer/orders"><i class="fa-solid fa-receipt me-2 text-primary"></i>Lịch Sử Đơn Hàng</a>
+                            <li sec:authorize="hasAuthority('ROLE_ADMIN')">
+                                <a class="dropdown-item py-2" href="/admin/orders"><i class="fa-solid fa-receipt me-2 text-danger"></i>Toàn Bộ Đơn Hàng Sàn</a>
                             </li>
-                            <li sec:authorize="!hasAuthority('ROLE_VENDOR') and !hasAuthority('ROLE_ADMIN')">
-                                <a class="dropdown-item text-success fw-bold py-2" href="/vendor-register"><i class="fa-solid fa-shop me-2"></i>Đăng Ký Mở Chi Nhánh / Showroom</a>
+                            <li sec:authorize="hasAuthority('ROLE_ADMIN')"><hr class="dropdown-divider my-1"></li>
+
+                            <!-- Staff Links -->
+                            <li sec:authorize="hasAuthority('ROLE_STAFF') or hasAuthority('ROLE_SALES_STAFF')">
+                                <a class="dropdown-item fw-bold text-primary py-2" href="/admin/orders"><i class="fa-solid fa-headset me-2"></i>Bàn Làm Việc Nhân Viên (Staff)</a>
                             </li>
+                            <li sec:authorize="hasAuthority('ROLE_STAFF') or hasAuthority('ROLE_SALES_STAFF')"><hr class="dropdown-divider my-1"></li>
+
+                            <!-- Customer / Personal Navigation (Chuẩn theo sơ đồ 1. Quản lý người dùng) -->
+                            <li>
+                                <a class="dropdown-item py-2" href="/customer/profile"><i class="fa-solid fa-id-card me-2 text-primary"></i>Hồ Sơ Cá Nhân</a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item py-2" href="/customer/addresses"><i class="fa-solid fa-map-location-dot me-2 text-danger"></i>Sổ Địa Chỉ Giao Hàng</a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item py-2" href="/customer/orders"><i class="fa-solid fa-receipt me-2 text-success"></i>Lịch Sử &amp; Theo Dõi Đơn Hàng</a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item py-2" href="/customer/warranty"><i class="fa-solid fa-shield-halved me-2 text-warning"></i>Bảo Hành &amp; Sửa Chữa</a>
+                            </li>
+
                             <li><hr class="dropdown-divider my-1"></li>
                             <li>
                                 <a class="dropdown-item text-danger py-2 fw-bold" href="/logout"><i class="fa-solid fa-right-from-bracket me-2"></i>Đăng Xuất</a>
                             </li>
                         </ul>
                     </li>
-                    <li class="nav-item ms-1" sec:authorize="isAuthenticated()">
-                        <a class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold" href="/logout" title="Đăng xuất tài khoản"><i class="fa-solid fa-right-from-bracket me-1"></i>Đăng Xuất</a>
-                    </li>
                 </ul>
             </div>
         </div>
+
+        <!-- Universal Robust Dropdown Manager -->
+        <script>
+            (function() {
+                function initDropdowns() {
+                    function bindToggle(toggleId, menuId) {
+                        var toggle = document.getElementById(toggleId);
+                        var menu = document.getElementById(menuId);
+                        if (!toggle || !menu) return;
+
+                        toggle.onclick = function(e) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            var isShown = menu.classList.contains('show');
+                            document.querySelectorAll('.dropdown-menu.show').forEach(function(m) {
+                                if (m !== menu) m.classList.remove('show');
+                            });
+                            if (isShown) {
+                                menu.classList.remove('show');
+                                toggle.setAttribute('aria-expanded', 'false');
+                            } else {
+                                menu.classList.add('show');
+                                toggle.setAttribute('aria-expanded', 'true');
+                            }
+                        };
+                    }
+
+                    bindToggle('navbarCategoryDropdown', 'categoryDropdownMenu');
+                    bindToggle('navbarUserDropdown', 'userDropdownMenu');
+                }
+
+                document.addEventListener('click', function(e) {
+                    if (!e.target.closest('.dropdown-menu') && !e.target.closest('.dropdown-toggle')) {
+                        document.querySelectorAll('.dropdown-menu.show').forEach(function(m) {
+                            m.classList.remove('show');
+                            var parent = m.closest('.dropdown');
+                            if (parent) {
+                                var t = parent.querySelector('.dropdown-toggle');
+                                if (t) t.setAttribute('aria-expanded', 'false');
+                            }
+                        });
+                    }
+                });
+
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', initDropdowns);
+                } else {
+                    initDropdowns();
+                }
+            })();
+        </script>
     </nav>
 
     <!-- Global Alerts -->
@@ -407,11 +547,12 @@
                 </div>
 
                 <div class="col-6 col-md-3">
-                    <h6>HỆ THỐNG SHOWROOM</h6>
+                    <h6>SHOWROOM CHÍNH FURNIHOME</h6>
                     <ul class="list-unstyled mb-0 d-flex flex-column gap-2 small">
-                        <li><strong class="text-white">Showroom Cầu Giấy (Hà Nội):</strong><br><span class="text-stone-400">120 Cầu Giấy, Q. Cầu Giấy - Hotline: 0912 345 678</span></li>
-                        <li><strong class="text-white">Showroom Quận 1 (TP.HCM):</strong><br><span class="text-stone-400">68 Nguyễn Huệ, Quận 1 - Hotline: 0923 456 789</span></li>
-                        <li><strong class="text-white">Showroom Mega Mall Đà Nẵng:</strong><br><span class="text-stone-400">255 Nguyễn Văn Linh, Q. Hải Châu - Hotline: 0934 567 890</span></li>
+                        <li><strong class="text-white"><i class="fa-solid fa-location-dot text-warning me-1"></i>Showroom Cầu Giấy:</strong><br><span class="text-stone-400">123 Cầu Giấy, P. Quan Hoa, Q. Cầu Giấy, Hà Nội</span></li>
+                        <li><strong class="text-white"><i class="fa-solid fa-phone text-warning me-1"></i>Hotline Trực Tiếp:</strong><br><span class="text-stone-400">024.3833.6868 - 1800 6868</span></li>
+                        <li><strong class="text-warning"><i class="fa-solid fa-warehouse me-1"></i>Kho Tổng &amp; Kỹ Thuật:</strong><br><span class="text-stone-400">Cụm CN Nam Từ Liêm, Hà Nội</span></li>
+                        <li><span class="badge bg-success rounded-pill px-2 py-1"><i class="fa-solid fa-clock me-1"></i>Mở cửa: 08:00 - 21:30 hàng ngày</span></li>
                     </ul>
                 </div>
 
@@ -424,7 +565,7 @@
                         <li><a href="#">Đổi Mới Trong 30 Ngày Nếu Có Lỗi</a></li>
                         <li><a href="#">Dịch Vụ Tư Vấn Thiết Kế 3D Miễn Phí</a></li>
                         <li><a href="#">Chính Sách Thanh Toán Trả Góp 0%</a></li>
-                        <li><a href="#">Đăng Ký Làm Đại Lý / Mở Showroom</a></li>
+                        <li><a href="#">Chính Sách Bảo Hành &amp; Bảo Trì Tận Nơi</a></li>
                     </ul>
                 </div>
 
@@ -453,14 +594,15 @@
                 </div>
                 <div class="text-stone-400 small leading-relaxed" style="max-width: 800px; margin: 0 auto;">
                     <p class="fw-bold mb-1 text-stone-200">Công Ty Cổ Phần Nội Thất &amp; Thiết Bị Gia Dụng FurniHome Việt Nam</p>
-                    <p class="mb-1" th:text="${siteSetting != null ? siteSetting.address : 'Hệ thống Showroom FurniHome toàn quốc: Hà Nội - Đà Nẵng - TP. Hồ Chí Minh'}">Hệ thống Showroom FurniHome toàn quốc: Hà Nội - Đà Nẵng - TP. Hồ Chí Minh</p>
-                    <p class="mb-0" th:text="${siteSetting != null ? siteSetting.footerText : '© 2026 FurniHome. Hệ thống Chuỗi Showroom Nội Thất & Thiết Bị Gia Dụng Toàn Quốc.'}">© 2026 FurniHome. Hệ thống Chuỗi Showroom Nội Thất &amp; Thiết Bị Gia Dụng Toàn Quốc.</p>
+                    <p class="mb-1" th:text="${siteSetting != null ? siteSetting.address : 'Showroom FurniHome: 123 Cầu Giấy, Q. Cầu Giấy, Hà Nội | Hotline: 1800 6868'}">Showroom FurniHome: 123 Cầu Giấy, Q. Cầu Giấy, Hà Nội | Hotline: 1800 6868</p>
+                    <p class="mb-0" th:text="${siteSetting != null ? siteSetting.footerText : '© 2026 FurniHome. Nội Thất & Thiết Bị Gia Dụng Cao Cấp.'}">© 2026 FurniHome. Hệ thống Chuỗi Showroom Nội Thất &amp; Thiết Bị Gia Dụng Toàn Quốc.</p>
                 </div>
             </div>
         </div>
-        <!-- Bootstrap 5 JS Bundle -->
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     </footer>
+
+    <!-- FurniBot AI Assistant Floating Widget (Hybrid AI Offline) -->
+    <div th:replace="~{layout/ai-chat-widget :: chatWidget}"></div>
 
 </body>
 </html>

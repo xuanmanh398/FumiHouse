@@ -348,7 +348,7 @@
                 <div class="d-flex gap-2">
                     <a href="/vendor/products/new" class="btn btn-primary rounded-pill"><i class="fa-solid fa-plus me-1"></i>Thêm Sản Phẩm Mới</a>
                     <a href="/vendor/shop" class="btn btn-outline-secondary rounded-pill"><i class="fa-solid fa-gear me-1"></i>Sửa Thông Tin Shop</a>
-                    <a href="/logout" class="btn btn-outline-danger rounded-pill fw-bold"><i class="fa-solid fa-right-from-bracket me-1"></i>Đăng Xuất</a>
+                    
                 </div>
             </div>
         </div>
@@ -360,17 +360,7 @@
         </div>
 
         <!-- Navigation Tabs -->
-        <ul class="nav nav-pills mb-4 gap-2">
-            <li class="nav-item">
-                <a class="nav-link active rounded-pill px-4" href="/vendor/dashboard"><i class="fa-solid fa-chart-line me-2"></i>Tổng Quan &amp; CRM Shop</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link bg-white text-dark shadow-sm rounded-pill px-4" href="/vendor/products"><i class="fa-solid fa-box me-2 text-primary"></i>Sản Phẩm Của Tôi</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link bg-white text-dark shadow-sm rounded-pill px-4" href="/vendor/orders"><i class="fa-solid fa-clipboard-list me-2 text-success"></i>Đơn Hàng Bán Ra</a>
-            </li>
-        </ul>
+        <div th:replace="~{vendor/common :: vendorNav('dashboard')}"></div>
 
         <!-- Metric Cards -->
         <div class="row g-4 mb-4">

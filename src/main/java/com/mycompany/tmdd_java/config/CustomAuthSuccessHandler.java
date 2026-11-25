@@ -20,8 +20,8 @@ public class CustomAuthSuccessHandler implements AuthenticationSuccessHandler {
             if ("ROLE_ADMIN".equals(role)) {
                 response.sendRedirect("/admin/dashboard");
                 return;
-            } else if ("ROLE_VENDOR".equals(role)) {
-                response.sendRedirect("/vendor/dashboard");
+            } else if ("ROLE_STAFF".equals(role) || "ROLE_SALES_STAFF".equals(role) || "ROLE_VENDOR".equals(role)) {
+                response.sendRedirect("/admin/orders");
                 return;
             }
         }

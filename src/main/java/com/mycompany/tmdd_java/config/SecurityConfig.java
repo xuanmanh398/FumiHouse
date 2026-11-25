@@ -1,5 +1,6 @@
 package com.mycompany.tmdd_java.config;
 
+import org.springframework.boot.autoconfigure.security.servlet.PathRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -29,20 +30,23 @@ public class SecurityConfig {
         http
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(antMatcher("/admin/**")).hasAuthority("ROLE_ADMIN")
-                .requestMatchers(antMatcher("/vendor/**")).hasAuthority("ROLE_VENDOR")
-                .requestMatchers(antMatcher("/customer/**"), antMatcher("/checkout/**")).hasAnyAuthority("ROLE_CUSTOMER", "ROLE_ADMIN", "ROLE_VENDOR", "ROLE_SALES_STAFF", "ROLE_TECHNICIAN")
+                .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
+                .requestMatchers(antMatcher("/admin/**")).hasAnyAuthority("ROLE_ADMIN", "ROLE_STAFF")
+                .requestMatchers(antMatcher("/staff/**")).hasAnyAuthority("ROLE_ADMIN", "ROLE_STAFF")
+                .requestMatchers(antMatcher("/customer/**"), antMatcher("/checkout/**")).hasAnyAuthority("ROLE_CUSTOMER", "ROLE_ADMIN", "ROLE_STAFF")
                 .requestMatchers(
                     antMatcher("/"),
                     antMatcher("/products/**"),
                     antMatcher("/shops/**"),
                     antMatcher("/cart/**"),
+                    antMatcher("/api/ai/**"),
                     antMatcher("/login"),
                     antMatcher("/register"),
-                    antMatcher("/vendor-register"),
                     antMatcher("/css/**"),
                     antMatcher("/js/**"),
                     antMatcher("/images/**"),
+                    antMatcher("/favicon.ico"),
+                    antMatcher("/error"),
                     antMatcher("/h2-console/**")
                 ).permitAll()
                 .anyRequest().authenticated()

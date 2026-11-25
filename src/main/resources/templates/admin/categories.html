@@ -6,27 +6,9 @@
     <div th:replace="~{layout/main :: alerts}"></div>
 
     <div class="container main-content mt-4">
-        <!-- Navigation Tabs -->
-        <ul class="nav nav-pills mb-4 gap-2">
-            <li class="nav-item">
-                <a class="nav-link bg-white text-dark shadow-sm rounded-pill px-4" href="/admin/dashboard"><i class="fa-solid fa-chart-line me-2 text-info"></i>Tổng Quan</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link bg-white text-dark shadow-sm rounded-pill px-4" href="/admin/vendors"><i class="fa-solid fa-store me-2 text-primary"></i>Duyệt Cửa Hàng</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link active rounded-pill px-4" href="/admin/categories"><i class="fa-solid fa-layer-group me-2"></i>Danh Mục Sản Phẩm</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link bg-white text-dark shadow-sm rounded-pill px-4" href="/admin/users"><i class="fa-solid fa-users me-2 text-warning"></i>Người Dùng</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link bg-white text-dark shadow-sm rounded-pill px-4" href="/admin/orders"><i class="fa-solid fa-receipt me-2 text-danger"></i>Toàn Bộ Đơn Hàng</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link bg-white text-dark shadow-sm rounded-pill px-4" href="/admin/settings"><i class="fa-solid fa-gear me-2 text-secondary"></i>Cấu Hình Website</a>
-            </li>
-        </ul>
+        <!-- Admin Header & Fixed Complete Navigation -->
+        <div th:replace="~{admin/common :: adminHeader('categories')}"></div>
+
 
         <div class="row g-4">
             <!-- Add New Category Form -->

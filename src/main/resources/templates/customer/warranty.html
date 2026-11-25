@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Bảo Hành & Sửa Chữa Điện Tử')}"></head>
+<body>
+    <div th:replace="~{layout/main :: navbar}"></div>
+    <div th:replace="~{layout/main :: alerts}"></div>
+
+    <div class="container main-content mt-4 mb-5">
+        <div class="row g-4">
+            <!-- Sidebar Quản lý tài khoản -->
+            <div th:replace="~{customer/common :: customerSidebar('warranty')}"></div>
+
+            <!-- Nội dung chính: Thẻ Bảo Hành & Yêu Cầu Bảo Hành -->
+            <div class="col-md-9">
+                <!-- Khối 1: Thẻ Bảo Hành Điện Tử -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <div>
+                            <h5 class="fw-bold text-stone-900 mb-1 d-flex align-items-center gap-2">
+                                <i class="fa-solid fa-shield-halved text-success"></i>Thẻ Bảo Hành Điện Tử Chính Hãng
+                            </h5>
+                            <p class="text-muted small mb-0">
+                                Thẻ bảo hành tự động kích hoạt khi đơn hàng giao lắp hoàn tất. Bấm <strong>"Yêu Cầu Bảo Hành"</strong> để kỹ thuật viên FurniHome đến hỗ trợ tận nhà.
+                            </p>
+                        </div>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2 fw-bold"
+                              th:text="${warrantyCards != null ? warrantyCards.size() : 0} + ' thẻ bảo hành'">0 thẻ</span>
+                    </div>
+
+                    <div th:if="${warrantyCards == null or warrantyCards.isEmpty()}" class="text-center py-5 border rounded-4 bg-light">
+                        <i class="fa-solid fa-shield-check display-4 text-muted mb-3"></i>
+                        <h6 class="text-muted fw-bold">Bạn chưa có thẻ bảo hành nào được kích hoạt!</h6>
+                        <p class="text-muted small mb-3">Thẻ bảo hành điện tử sẽ được cấp tự động ngay khi đơn hàng của bạn chuyển sang trạng thái Đã giao hoàn tất.</p>
+                        <a href="/customer/orders" class="btn btn-outline-primary rounded-pill px-4 btn-sm fw-bold">Xem đơn hàng của tôi</a>
+                    </div>
+
+                    <div th:if="${warrantyCards != null and !warrantyCards.isEmpty()}" class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light small text-muted">
+                                <tr>
+                                    <th>MÃ THẺ / SERIAL</th>
+                                    <th>SẢN PHẨM BẢO HÀNH</th>
+                                    <th>THỜI HẠN</th>
+                                    <th>HIỆU LỰC</th>
+                                    <th class="text-end">THAO TÁC</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="wc : ${warrantyCards}">
+                                    <td>
+                                        <div class="fw-bold text-success" th:text="${wc.warrantyCardCode}">BH-2026-0001</div>
+                                        <code class="small text-primary" th:text="${wc.serialNumber}">SN-FH-1-1</code>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <img th:src="${wc.product != null && wc.product.imageUrl != null ? wc.product.imageUrl : 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=100'}"
+                                                 class="rounded border" style="width: 44px; height: 44px; object-fit: cover;">
+                                            <div>
+                                                <div class="fw-bold text-dark small" th:text="${wc.product != null ? wc.product.name : 'Sản phẩm FurniHome'}">Sản phẩm</div>
+                                                <small class="text-muted" th:if="${wc.orderItem != null and wc.orderItem.order != null}"
+                                                       th:text="'Đơn hàng #ORD-' + ${wc.orderItem.order.id}">#ORD-1</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="small">
+                                        <div class="text-muted">Từ: <span th:text="${wc.startDate != null ? #temporals.format(wc.startDate, 'dd/MM/yyyy') : ''}">01/01/2026</span></div>
+                                        <div>Đến: <strong class="text-dark" th:text="${wc.endDate != null ? #temporals.format(wc.endDate, 'dd/MM/yyyy') : ''}">01/01/2028</strong></div>
+                                    </td>
+                                    <td>
+                                        <span th:if="${wc.endDate == null or !wc.endDate.isBefore(T(java.time.LocalDate).now())}"
+                                              class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-1">
+                                            <i class="fa-solid fa-circle-check me-1"></i>Còn bảo hành (Miễn phí)
+                                        </span>
+                                        <span th:if="${wc.endDate != null and wc.endDate.isBefore(T(java.time.LocalDate).now())}"
+                                              class="badge bg-secondary-subtle text-secondary border rounded-pill px-2 py-1">
+                                            <i class="fa-solid fa-clock me-1"></i>Hết hạn (Hỗ trợ có phí)
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold"
+                                                onclick="openWarrantyRequestModal(this)"
+                                                th:data-card-id="${wc.id}"
+                                                th:data-card-code="${wc.warrantyCardCode}"
+                                                th:data-serial="${wc.serialNumber}"
+                                                th:data-product="${wc.product != null ? wc.product.name : 'Sản phẩm FurniHome'}"
+                                                th:data-phone="${user != null ? user.phone : ''}">
+                                            <i class="fa-solid fa-screwdriver-wrench me-1"></i>Yêu Cầu Bảo Hành
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Khối 2: Lịch sử & Tiến độ Phiếu Yêu Cầu Bảo Hành / Sửa Chữa -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <div>
+                            <h5 class="fw-bold text-stone-900 mb-1 d-flex align-items-center gap-2">
+                                <i class="fa-solid fa-toolbox text-warning"></i>Lịch Sử &amp; Tiến Độ Yêu Cầu Bảo Hành
+                            </h5>
+                            <p class="text-muted small mb-0">Theo dõi quá trình tiếp nhận, phân công kỹ thuật viên và hoàn tất bảo hành tại nhà</p>
+                        </div>
+                        <span class="badge bg-primary-subtle text-primary border rounded-pill px-3 py-2 fw-bold"
+                              th:text="${repairTickets != null ? repairTickets.size() : 0} + ' phiếu yêu cầu'">0 phiếu</span>
+                    </div>
+
+                    <div th:if="${repairTickets == null or repairTickets.isEmpty()}" class="text-center py-4 border rounded-4 bg-light text-muted small">
+                        <i class="fa-regular fa-clipboard fs-4 mb-2 d-block"></i>
+                        Chưa có yêu cầu bảo hành / sửa chữa nào được gửi.
+                    </div>
+
+                    <div th:if="${repairTickets != null and !repairTickets.isEmpty()}" class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light small text-muted">
+                                <tr>
+                                    <th>MÃ PHIẾU</th>
+                                    <th>SẢN PHẨM &amp; THẺ BH</th>
+                                    <th>MÔ TẢ SỰ CỐ</th>
+                                    <th>KỸ THUẬT VIÊN</th>
+                                    <th>TRẠNG THÁI XỬ LÝ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="rt : ${repairTickets}">
+                                    <td>
+                                        <strong class="text-primary" th:text="${rt.ticketCode}">SC-2026-0001</strong>
+                                        <div class="small text-muted" th:text="${rt.receiveDate != null ? #temporals.format(rt.receiveDate, 'dd/MM/yyyy HH:mm') : ''}"></div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold small text-dark" th:text="${rt.warrantyCard != null and rt.warrantyCard.product != null ? rt.warrantyCard.product.name : 'Sản phẩm'}">Sản phẩm</div>
+                                        <small class="text-success fw-semibold" th:text="${rt.warrantyCard != null ? rt.warrantyCard.warrantyCardCode : ''}">BH-2026-0001</small>
+                                        <span th:if="${rt.warrantyType == 'FREE'}" class="badge bg-success-subtle text-success ms-1" style="font-size: 10px;">Miễn phí BH</span>
+                                        <span th:if="${rt.warrantyType != 'FREE'}" class="badge bg-warning-subtle text-warning ms-1" style="font-size: 10px;">Ngoài BH</span>
+                                    </td>
+                                    <td class="small text-dark" style="max-width: 260px;" th:text="${rt.issueDescription}">Mô tả lỗi</td>
+                                    <td class="small">
+                                        <span th:if="${rt.technician != null}" class="fw-semibold text-primary">
+                                            <i class="fa-solid fa-user-gear me-1"></i><span th:text="${rt.technician.fullName}">KTV</span>
+                                        </span>
+                                        <span th:if="${rt.technician == null}" class="text-muted fst-italic">Đang điều phối KTV</span>
+                                    </td>
+                                    <td>
+                                        <span th:if="${rt.status == 'RECEIVED'}" class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-2 py-1">
+                                            <i class="fa-solid fa-clock me-1"></i>Đã tiếp nhận
+                                        </span>
+                                        <span th:if="${rt.status == 'INSPECTING'}" class="badge bg-info-subtle text-info border border-info-subtle rounded-pill px-2 py-1">
+                                            <i class="fa-solid fa-screwdriver-wrench me-1"></i>KTV đang xử lý
+                                        </span>
+                                        <span th:if="${rt.status == 'COMPLETED'}" class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-1">
+                                            <i class="fa-solid fa-circle-check me-1"></i>Hoàn tất bảo hành
+                                        </span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Gửi Yêu Cầu Bảo Hành -->
+    <div class="modal fade" id="warrantyRequestModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <form th:action="@{/customer/warranty/request}" method="post">
+                    <div class="modal-header border-bottom-0 pb-0">
+                        <h5 class="modal-title fw-bold text-primary">
+                            <i class="fa-solid fa-screwdriver-wrench me-2"></i>Gửi Yêu Cầu Bảo Hành Sản Phẩm
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" name="warrantyCardId" id="wrCardId">
+                        <div class="p-3 rounded-3 bg-light border mb-3 small">
+                            <div><span class="text-muted">Mã thẻ BH:</span> <strong id="wrCardCode" class="text-success"></strong> • Serial: <code id="wrSerial"></code></div>
+                            <div class="mt-1"><span class="text-muted">Sản phẩm:</span> <strong id="wrProductName" class="text-dark"></strong></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Mô Tả Tình Trạng Lỗi / Cần Bảo Trì (*)</label>
+                            <textarea name="issueDescription" class="form-control rounded-3" rows="3" required
+                                      placeholder="Ví dụ: Bản lề cửa tủ bị xệ, bề mặt da ghế bị rạn, hoặc robot báo lỗi cảm biến..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Số Điện Thoại Liên Hệ (*)</label>
+                            <input type="text" name="contactPhone" id="wrPhone" class="form-control rounded-3" required placeholder="09xxxxxxxx">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold">Địa Chỉ Hỗ Trợ Bảo Hành Tận Nhà (*)</label>
+                            <input type="text" name="supportAddress" class="form-control rounded-3" required placeholder="Số nhà, đường, quận/huyện, thành phố...">
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top-0 pt-0">
+                        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">
+                            <i class="fa-solid fa-paper-plane me-1"></i> Gửi Yêu Cầu Bảo Hành
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openWarrantyRequestModal(btn) {
+            document.getElementById('wrCardId').value = btn.getAttribute('data-card-id') || '';
+            document.getElementById('wrCardCode').textContent = btn.getAttribute('data-card-code') || '';
+            document.getElementById('wrSerial').textContent = btn.getAttribute('data-serial') || '';
+            document.getElementById('wrProductName').textContent = btn.getAttribute('data-product') || '';
+            document.getElementById('wrPhone').value = btn.getAttribute('data-phone') || '';
+            var modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('warrantyRequestModal'));
+            modal.show();
+        }
+    </script>
+
+    <div th:replace="~{layout/main :: footer}"></div>
+</body>
+</html>

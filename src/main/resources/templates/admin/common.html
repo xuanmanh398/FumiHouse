@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+
+    <!-- Unified Admin Header & Fixed Complete Navigation Tabs -->
+    <div th:fragment="adminHeader(activeTab)">
+        <!-- Admin Header Banner -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-dark text-white">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-danger text-white rounded-circle p-3 fs-2 d-flex align-items-center justify-content-center shadow-sm" style="width:60px; height:60px;">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-0">Hệ Thống Quản Trị Sàn TMĐT &amp; CRM</h3>
+                        <small class="text-light-50">Dữ liệu thực tế từ cơ sở dữ liệu MySQL | Báo cáo doanh số &amp; Chăm sóc khách hàng</small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-danger fs-6 px-3 py-2 rounded-pill shadow-xs"><i class="fa-solid fa-database me-1"></i>Dữ Liệu MySQL Realtime</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fixed Complete Navigation Tabs (Cố định & Đầy đủ 6 chức năng quản trị) -->
+        <ul class="nav nav-pills mb-4 gap-2 flex-wrap align-items-center">
+            <li class="nav-item">
+                <a class="nav-link rounded-pill px-3 py-2 fw-semibold" style="font-size: 13.5px;"
+                   th:classappend="${activeTab == 'dashboard' ? 'active bg-primary text-white shadow-sm' : 'bg-white text-dark border shadow-xs'}"
+                   href="/admin/dashboard">
+                    <i class="fa-solid fa-chart-line me-2" th:classappend="${activeTab == 'dashboard' ? 'text-white' : 'text-info'}"></i>Tổng Quan &amp; CRM
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link rounded-pill px-3 py-2 fw-semibold" style="font-size: 13.5px;"
+                   th:classappend="${activeTab == 'products' ? 'active bg-primary text-white shadow-sm' : 'bg-white text-dark border shadow-xs'}"
+                   href="/admin/products">
+                    <i class="fa-solid fa-box-open me-2" th:classappend="${activeTab == 'products' ? 'text-white' : 'text-info'}"></i>Quản Lý Sản Phẩm
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link rounded-pill px-3 py-2 fw-semibold" style="font-size: 13.5px;"
+                   th:classappend="${activeTab == 'categories' ? 'active bg-primary text-white shadow-sm' : 'bg-white text-dark border shadow-xs'}"
+                   href="/admin/categories">
+                    <i class="fa-solid fa-layer-group me-2" th:classappend="${activeTab == 'categories' ? 'text-white' : 'text-success'}"></i>Danh Mục Sản Phẩm
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link rounded-pill px-3 py-2 fw-semibold" style="font-size: 13.5px;"
+                   th:classappend="${activeTab == 'users' ? 'active bg-primary text-white shadow-sm' : 'bg-white text-dark border shadow-xs'}"
+                   href="/admin/users">
+                    <i class="fa-solid fa-users me-2" th:classappend="${activeTab == 'users' ? 'text-white' : 'text-warning'}"></i>Người Dùng CRM
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link rounded-pill px-3 py-2 fw-semibold" style="font-size: 13.5px;"
+                   th:classappend="${activeTab == 'orders' ? 'active bg-primary text-white shadow-sm' : 'bg-white text-dark border shadow-xs'}"
+                   href="/admin/orders">
+                    <i class="fa-solid fa-receipt me-2" th:classappend="${activeTab == 'orders' ? 'text-white' : 'text-danger'}"></i>Toàn Bộ Đơn Hàng
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link rounded-pill px-3 py-2 fw-semibold" style="font-size: 13.5px;"
+                   th:classappend="${activeTab == 'settings' ? 'active bg-primary text-white shadow-sm' : 'bg-white text-dark border shadow-xs'}"
+                   href="/admin/settings">
+                    <i class="fa-solid fa-gear me-2" th:classappend="${activeTab == 'settings' ? 'text-white' : 'text-secondary'}"></i>Cấu Hình Website
+                </a>
+            </li>
+        </ul>
+    </div>
+
+</body>
+</html>

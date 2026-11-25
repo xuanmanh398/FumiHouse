@@ -1,65 +1,143 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/main :: head('Toàn Bộ Đơn Hàng - Admin')}"></head>
+<head th:replace="~{layout/main :: head('Quản Lý Đơn Hàng - FurniHome')}"></head>
 <body>
     <div th:replace="~{layout/main :: navbar}"></div>
     <div th:replace="~{layout/main :: alerts}"></div>
 
-    <div class="container main-content mt-4">
-        <!-- Navigation Tabs -->
-        <ul class="nav nav-pills mb-4 gap-2">
-            <li class="nav-item">
-                <a class="nav-link bg-white text-dark shadow-sm rounded-pill px-4" href="/admin/dashboard"><i class="fa-solid fa-chart-line me-2 text-info"></i>Tổng Quan</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link bg-white text-dark shadow-sm rounded-pill px-4" href="/admin/vendors"><i class="fa-solid fa-store me-2 text-primary"></i>Duyệt Cửa Hàng</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link bg-white text-dark shadow-sm rounded-pill px-4" href="/admin/categories"><i class="fa-solid fa-layer-group me-2 text-success"></i>Danh Mục Sản Phẩm</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link bg-white text-dark shadow-sm rounded-pill px-4" href="/admin/users"><i class="fa-solid fa-users me-2 text-warning"></i>Người Dùng</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link active rounded-pill px-4" href="/admin/orders"><i class="fa-solid fa-receipt me-2"></i>Toàn Bộ Đơn Hàng</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link bg-white text-dark shadow-sm rounded-pill px-4" href="/admin/settings"><i class="fa-solid fa-gear me-2 text-secondary"></i>Cấu Hình Website</a>
-            </li>
-        </ul>
+    <div class="container main-content mt-4 mb-5">
+        <!-- Admin Header & Fixed Complete Navigation -->
+        <div th:replace="~{admin/common :: adminHeader('orders')}"></div>
+
+
+        <!-- Bộ lọc trạng thái đơn hàng (Tabs Filter) -->
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <a th:href="@{/admin/orders}" class="btn rounded-pill px-3 py-1 fw-semibold small shadow-xs"
+               th:classappend="${selectedStatus == 'ALL' ? 'btn-dark' : 'btn-light border'}">
+                Tất Cả (<span th:text="${totalCount}">0</span>)
+            </a>
+            <a th:href="@{/admin/orders(status='PENDING')}" class="btn rounded-pill px-3 py-1 fw-semibold small shadow-xs"
+               th:classappend="${selectedStatus == 'PENDING' ? 'btn-warning text-dark' : 'btn-light border'}">
+                <i class="fa-regular fa-clock me-1"></i>Chờ Duyệt (<span th:text="${pendingCount}">0</span>)
+            </a>
+            <a th:href="@{/admin/orders(status='CONFIRMED')}" class="btn rounded-pill px-3 py-1 fw-semibold small shadow-xs"
+               th:classappend="${selectedStatus == 'CONFIRMED' ? 'btn-info text-white' : 'btn-light border'}">
+                <i class="fa-solid fa-clipboard-check me-1"></i>Đã Xác Nhận (<span th:text="${confirmedCount}">0</span>)
+            </a>
+            <a th:href="@{/admin/orders(status='PROCESSING')}" class="btn rounded-pill px-3 py-1 fw-semibold small shadow-xs"
+               th:classappend="${selectedStatus == 'PROCESSING' ? 'btn-primary' : 'btn-light border'}">
+                <i class="fa-solid fa-boxes-packing me-1"></i>Đang Đóng Gói (<span th:text="${processingCount}">0</span>)
+            </a>
+            <a th:href="@{/admin/orders(status='SHIPPING')}" class="btn rounded-pill px-3 py-1 fw-semibold small shadow-xs"
+               th:classappend="${selectedStatus == 'SHIPPING' ? 'btn-warning' : 'btn-light border'}">
+                <i class="fa-solid fa-truck-fast me-1"></i>Đang Giao Hàng (<span th:text="${shippingCount}">0</span>)
+            </a>
+            <a th:href="@{/admin/orders(status='DELIVERED')}" class="btn rounded-pill px-3 py-1 fw-semibold small shadow-xs"
+               th:classappend="${selectedStatus == 'DELIVERED' ? 'btn-success' : 'btn-light border'}">
+                <i class="fa-solid fa-circle-check me-1"></i>Đã Hoàn Thành (<span th:text="${deliveredCount}">0</span>)
+            </a>
+            <a th:href="@{/admin/orders(status='CANCELLED')}" class="btn rounded-pill px-3 py-1 fw-semibold small shadow-xs"
+               th:classappend="${selectedStatus == 'CANCELLED' ? 'btn-danger' : 'btn-light border'}">
+                <i class="fa-solid fa-circle-xmark me-1"></i>Đã Hủy (<span th:text="${cancelledCount}">0</span>)
+            </a>
+        </div>
 
         <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
-            <h4 class="fw-bold mb-4"><i class="fa-solid fa-receipt me-2 text-danger"></i>Danh Sách Tất Cả Đơn Hàng Hệ Thống (<span th:text="${orders.size()}">0</span>)</h4>
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold mb-1"><i class="fa-solid fa-receipt me-2 text-danger"></i>Danh Sách Đơn Hàng FurniHome (<span th:text="${orders.size()}">0</span>)</h4>
+                    <small class="text-muted">Nhân viên (Staff) và Admin có thể duyệt đơn, chuyển trạng thái và in hóa đơn giao vận trực tiếp.</small>
+                </div>
+            </div>
 
             <div class="table-responsive">
                 <table class="table align-middle table-hover">
                     <thead class="table-light">
-                        <tr>
+                        <tr class="small text-uppercase text-muted">
                             <th>Mã Đơn</th>
                             <th>Ngày Đặt</th>
-                            <th>Khách Hàng Mua</th>
-                            <th>Số Điện Thoại</th>
+                            <th>Khách Hàng</th>
+                            <th>Người Nhận &amp; SĐT</th>
                             <th>Địa Chỉ Nhận Hàng</th>
                             <th>Tổng Tiền</th>
                             <th>Trạng Thái</th>
-                            <th class="text-end">Chi Tiết</th>
+                            <th class="text-center" style="min-width: 240px;">Thao Tác Nghiệp Vụ</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr th:each="order : ${orders}">
-                            <td><strong th:text="'#' + ${order.id}">#1</strong></td>
-                            <td class="small text-muted" th:text="${#temporals.format(order.orderDate, 'dd-MM-yyyy HH:mm')}">Date</td>
-                            <td class="fw-bold" th:text="${order.customer.fullName} + ' (' + ${order.customer.username} + ')'">Customer</td>
-                            <td th:text="${order.recipientPhone}">0901234567</td>
-                            <td class="small text-truncate" style="max-width: 200px;" th:text="${order.shippingAddress}">Address</td>
-                            <td class="text-danger fw-bold" th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'">0</td>
+                            <td><strong class="text-primary" th:text="'#' + ${order.id}">#1</strong></td>
+                            <td class="small text-muted" th:text="${#temporals.format(order.orderDate, 'dd/MM/yyyy HH:mm')}">Date</td>
                             <td>
-                                <span class="badge"
-                                      th:classappend="${order.status.name() == 'DELIVERED' ? 'bg-success' : (order.status.name() == 'CANCELLED' ? 'bg-danger' : 'bg-warning text-dark')}"
+                                <div class="fw-bold text-stone-900" th:text="${order.customer.fullName}">Customer</div>
+                                <small class="text-muted">@<span th:text="${order.customer.username}">username</span></small>
+                            </td>
+                            <td>
+                                <div class="fw-semibold" th:text="${order.recipientName}">Recipient</div>
+                                <small class="text-muted"><i class="fa-solid fa-phone me-1"></i><span th:text="${order.recipientPhone}">0901234567</span></small>
+                            </td>
+                            <td class="small" style="max-width: 200px;">
+                                <div class="text-truncate" th:text="${order.shippingAddress}" th:title="${order.shippingAddress}">Address</div>
+                            </td>
+                            <td class="text-danger fw-extrabold fs-6" th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'">0 VNĐ</td>
+                            <td>
+                                <span class="badge px-3 py-2 rounded-pill fw-bold"
+                                      th:classappend="${order.status.name() == 'DELIVERED' ? 'bg-success' : (order.status.name() == 'CANCELLED' ? 'bg-danger' : (order.status.name() == 'SHIPPING' ? 'bg-warning text-dark' : (order.status.name() == 'CONFIRMED' ? 'bg-info text-white' : (order.status.name() == 'PROCESSING' ? 'bg-primary' : 'bg-secondary'))))}"
                                       th:text="${order.status}">PENDING</span>
                             </td>
-                            <td class="text-end">
-                                <a th:href="@{/customer/orders/{id}(id=${order.id})}" class="btn btn-sm btn-outline-primary rounded-pill">Xem Invoice</a>
+                            <td class="text-center">
+                                <div class="d-flex align-items-center justify-content-center gap-1 flex-wrap">
+                                    <!-- 1. Nút duyệt đơn nhanh khi đang PENDING -->
+                                    <form th:if="${order.status.name() == 'PENDING'}" th:action="@{'/admin/orders/' + ${order.id} + '/status'}" method="post" class="d-inline">
+                                        <input type="hidden" name="newStatus" value="CONFIRMED">
+                                        <button type="submit" class="btn btn-sm btn-info text-white rounded-pill px-2 py-1 fw-bold" title="Xác nhận đơn hàng">
+                                            <i class="fa-solid fa-check me-1"></i>Duyệt Đơn
+                                        </button>
+                                    </form>
+
+                                    <!-- 2. Nút chuyển sang đóng gói khi đang CONFIRMED -->
+                                    <form th:if="${order.status.name() == 'CONFIRMED'}" th:action="@{'/admin/orders/' + ${order.id} + '/status'}" method="post" class="d-inline">
+                                        <input type="hidden" name="newStatus" value="PROCESSING">
+                                        <button type="submit" class="btn btn-sm btn-primary rounded-pill px-2 py-1 fw-bold" title="Xuất kho đóng gói">
+                                            <i class="fa-solid fa-boxes-packing me-1"></i>Đóng Gói
+                                        </button>
+                                    </form>
+
+                                    <!-- 3. Nút giao hàng khi đang PROCESSING -->
+                                    <form th:if="${order.status.name() == 'PROCESSING'}" th:action="@{'/admin/orders/' + ${order.id} + '/status'}" method="post" class="d-inline">
+                                        <input type="hidden" name="newStatus" value="SHIPPING">
+                                        <button type="submit" class="btn btn-sm btn-warning text-dark rounded-pill px-2 py-1 fw-bold" title="Giao xe tải">
+                                            <i class="fa-solid fa-truck me-1"></i>Giao Hàng
+                                        </button>
+                                    </form>
+
+                                    <!-- 4. Nút hoàn thành khi đang SHIPPING -->
+                                    <form th:if="${order.status.name() == 'SHIPPING'}" th:action="@{'/admin/orders/' + ${order.id} + '/status'}" method="post" class="d-inline">
+                                        <input type="hidden" name="newStatus" value="DELIVERED">
+                                        <button type="submit" class="btn btn-sm btn-success rounded-pill px-2 py-1 fw-bold" title="Khách đã nhận hàng và thanh toán">
+                                            <i class="fa-solid fa-circle-check me-1"></i>Hoàn Thành
+                                        </button>
+                                    </form>
+
+                                    <!-- 5. Nút hủy đơn (nếu chưa hoàn thành) -->
+                                    <form th:if="${order.status.name() != 'DELIVERED' and order.status.name() != 'CANCELLED'}" th:action="@{'/admin/orders/' + ${order.id} + '/status'}" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc chắn muốn hủy đơn hàng này?');">
+                                        <input type="hidden" name="newStatus" value="CANCELLED">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-1" title="Hủy đơn hàng">
+                                            <i class="fa-solid fa-xmark"></i>
+                                        </button>
+                                    </form>
+
+                                    <!-- 6. Xem chi tiết hóa đơn -->
+                                    <a th:href="@{'/customer/orders/' + ${order.id}}" class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-1" title="Xem chi tiết hóa đơn">
+                                        <i class="fa-solid fa-file-invoice"></i> Chi Tiết
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${orders.isEmpty()}">
+                            <td colspan="8" class="text-center py-5 text-muted">
+                                <i class="fa-regular fa-folder-open fs-2 d-block mb-2 text-stone-300"></i>
+                                Không tìm thấy đơn hàng nào phù hợp với bộ lọc hiện tại.
                             </td>
                         </tr>
                     </tbody>

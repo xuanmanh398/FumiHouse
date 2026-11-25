@@ -21,4 +21,5 @@ public interface OrderService {
     BigDecimal calculateShopRevenue(Long shopId);
     BigDecimal calculatePlatformRevenue();
     long countShopOrders(Long shopId);
+    Order saveOrder(Order order);
 }

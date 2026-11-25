@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sơ Đồ Bố Cục Chuẩn 24 Bảng CSDL FurniHome</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: #0f172a; color: #f8fafc; overflow-x: hidden; }
+        header { background: #1e293b; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; position: sticky; top: 0; z-index: 100; }
+        h1 { font-size: 18px; font-weight: 700; color: #38bdf8; }
+        .subtitle { font-size: 13px; color: #94a3b8; }
+        .container { padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .img-card { background: #ffffff; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); overflow: hidden; max-width: 100%; }
+        img { display: block; width: 100%; height: auto; }
+        .guide-box { margin-top: 24px; max-width: 1200px; width: 100%; background: #1e293b; padding: 20px 24px; border-radius: 10px; border: 1px solid #334155; }
+        .grid-guide { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 14px; }
+        .col-card { background: #0f172a; border-radius: 8px; padding: 14px; border-left: 4px solid #38bdf8; }
+        .col-card.c2 { border-left-color: #22c55e; }
+        .col-card.c3 { border-left-color: #f97316; }
+        .col-card.c4 { border-left-color: #a855f7; }
+        .col-title { font-weight: bold; font-size: 14px; margin-bottom: 8px; }
+        .col-list { font-size: 13px; line-height: 1.8; color: #cbd5e1; list-style-position: inside; }
+    </style>
+</head>
+<body>
+    <header>
+        <div>
+            <h1>BẢN ĐỒ VỊ TRÍ 24 THỰC THỂ CSDL FURNIHOME</h1>
+            <div class="subtitle">Mở song song với phpMyAdmin Designer để nhìn và kéo thả theo đúng vị trí</div>
+        </div>
+        <div>
+            <a href="so_do_sap_xep_erd_chuan.png" download style="background: #0284c7; color: white; text-decoration: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 600;">Tải Ảnh Gốc 4K</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="img-card">
+            <img src="so_do_sap_xep_erd_chuan.png" alt="Sơ đồ 24 bảng FurniHome">
+        </div>
+
+        <div class="guide-box">
+            <h3 style="color: #f1f5f9; font-size: 16px;">Vị Trí Kéo Thả 4 Cột (Từ Trái sang Phải)</h3>
+            <div class="grid-guide">
+                <div class="col-card">
+                    <div class="col-title" style="color: #38bdf8;">CỘT 1: TÀI KHOẢN (Trái)</div>
+                    <ol class="col-list">
+                        <li><strong>admins</strong> (trên cùng)</li>
+                        <li><strong>users</strong> (trung tâm)</li>
+                        <li><strong>customers</strong></li>
+                        <li><strong>sales_staffs</strong></li>
+                        <li><strong>technicians</strong> (đáy)</li>
+                    </ol>
+                </div>
+                <div class="col-card c2">
+                    <div class="col-title" style="color: #4ade80;">CỘT 2: CATALOG & SHOP</div>
+                    <ol class="col-list">
+                        <li><strong>categories</strong> (trên cùng)</li>
+                        <li><strong>products</strong> (hàng hóa)</li>
+                        <li><strong>shops</strong> (cửa hàng)</li>
+                        <li><strong>vouchers</strong></li>
+                        <li><strong>carts</strong> + <strong>cart_items</strong></li>
+                        <li><strong>reviews</strong> (đáy)</li>
+                    </ol>
+                </div>
+                <div class="col-card c3">
+                    <div class="col-title" style="color: #fb923c;">CỘT 3: ĐƠN HÀNG (Giữa)</div>
+                    <ol class="col-list">
+                        <li><strong>orders</strong> (đơn hàng gốc)</li>
+                        <li><strong>order_items</strong> (chi tiết đơn)</li>
+                        <li><strong>payments</strong> (thanh toán)</li>
+                        <li><strong>vietqr_payments</strong> + <strong>cod_payments</strong></li>
+                        <li><strong>order_statuses</strong> + <strong>payment_statuses</strong></li>
+                    </ol>
+                </div>
+                <div class="col-card c4">
+                    <div class="col-title" style="color: #c084fc;">CỘT 4: HẬU MÃI (Phải)</div>
+                    <ol class="col-list">
+                        <li><strong>warehouse_exports</strong> (xuất kho)</li>
+                        <li><strong>delivery_notes</strong> (vận đơn xe)</li>
+                        <li><strong>warranty_cards</strong> (bảo hành)</li>
+                        <li><strong>repair_tickets</strong> (sửa chữa)</li>
+                        <li><strong>site_settings</strong> (góc phải)</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

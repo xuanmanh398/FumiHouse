@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+
+    <!-- Unified Vendor Navigation Tabs -->
+    <div th:fragment="vendorNav(activeTab)">
+        <ul class="nav nav-pills mb-4 gap-2 flex-wrap align-items-center">
+            <li class="nav-item">
+                <a class="nav-link rounded-pill px-3 py-2 fw-semibold" style="font-size: 13.5px;"
+                   th:classappend="${activeTab == 'dashboard' ? 'active bg-primary text-white shadow-sm' : 'bg-white text-dark border shadow-xs'}"
+                   href="/vendor/dashboard">
+                    <i class="fa-solid fa-chart-line me-2" th:classappend="${activeTab == 'dashboard' ? 'text-white' : 'text-info'}"></i>Tổng Quan &amp; CRM Shop
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link rounded-pill px-3 py-2 fw-semibold" style="font-size: 13.5px;"
+                   th:classappend="${activeTab == 'products' ? 'active bg-primary text-white shadow-sm' : 'bg-white text-dark border shadow-xs'}"
+                   href="/vendor/products">
+                    <i class="fa-solid fa-box me-2" th:classappend="${activeTab == 'products' ? 'text-white' : 'text-primary'}"></i>Sản Phẩm Của Tôi
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link rounded-pill px-3 py-2 fw-semibold" style="font-size: 13.5px;"
+                   th:classappend="${activeTab == 'orders' ? 'active bg-primary text-white shadow-sm' : 'bg-white text-dark border shadow-xs'}"
+                   href="/vendor/orders">
+                    <i class="fa-solid fa-clipboard-list me-2" th:classappend="${activeTab == 'orders' ? 'text-white' : 'text-success'}"></i>Đơn Hàng Bán Ra
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link rounded-pill px-3 py-2 fw-semibold" style="font-size: 13.5px;"
+                   th:classappend="${activeTab == 'shop' ? 'active bg-primary text-white shadow-sm' : 'bg-white text-dark border shadow-xs'}"
+                   href="/vendor/shop">
+                    <i class="fa-solid fa-gear me-2" th:classappend="${activeTab == 'shop' ? 'text-white' : 'text-secondary'}"></i>Thông Tin Cửa Hàng
+                </a>
+            </li>
+        </ul>
+    </div>
+
+</body>
+</html>

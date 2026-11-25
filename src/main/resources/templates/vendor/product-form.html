@@ -1,80 +1,130 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/main :: head(${product.id != null ? 'Chỉnh Sửa Sản Phẩm' : 'Thêm Sản Phẩm Mới'})}"></head>
-<body>
-    <div th:replace="~{layout/main :: navbar}"></div>
-    <div th:replace="~{layout/main :: alerts}"></div>
-
-    <div class="container main-content mt-5">
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                <div class="card border-0 shadow-lg rounded-4 p-4 bg-white">
-                    <h3 class="fw-bold mb-4">
-                        <i class="fa-solid fa-box text-primary me-2"></i>
-                        <span th:text="${product.id != null ? 'Chỉnh Sửa Sản Phẩm #' + product.id : 'Thêm Sản Phẩm Mới Mới'}">Thêm Sản Phẩm</span>
-                    </h3>
-
-                    <form action="/vendor/products/save" method="post" th:object="${product}">
-                        <input type="hidden" th:field="*{id}">
-
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Tên sản phẩm *</label>
-                            <input type="text" th:field="*{name}" class="form-control" placeholder="Nhập tên sản phẩm" required>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label fw-bold">Danh mục *</label>
-                                <select name="categoryId" class="form-select" required>
-                                    <option value="" disabled selected>-- Chọn danh mục --</option>
-                                    <option th:each="cat : ${categories}"
-                                            th:value="${cat.id}"
-                                            th:text="${cat.name}"
-                                            th:selected="${product.category != null and product.category.id == cat.id}">Danh mục</option>
-                                </select>
-                            </div>
-
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label fw-bold">Trạng thái</label>
-                                <select th:field="*{status}" class="form-select">
-                                    <option value="ACTIVE">Hoạt Động (ACTIVE)</option>
-                                    <option value="INACTIVE">Tạm Ngưng (INACTIVE)</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label fw-bold">Giá bán (VNĐ) *</label>
-                                <input type="number" step="1000" th:field="*{price}" class="form-control" placeholder="VNĐ" required>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label fw-bold">Số lượng tồn kho *</label>
-                                <input type="number" th:field="*{stockQuantity}" class="form-control" placeholder="Số lượng" required>
-                            </div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">URL Hình ảnh sản phẩm</label>
-                            <input type="text" th:field="*{imageUrl}" class="form-control" placeholder="https://example.com/image.jpg">
-                        </div>
-
-                        <div class="mb-4">
-                            <label class="form-label fw-bold">Mô tả sản phẩm</label>
-                            <textarea th:field="*{description}" class="form-control" rows="4" placeholder="Mô tả thông số, đặc điểm nổi bật của sản phẩm..."></textarea>
-                        </div>
-
-                        <div class="d-flex gap-2">
-                            <button type="submit" class="btn btn-primary rounded-pill px-4"><i class="fa-solid fa-floppy-disk me-1"></i>Lưu Sản Phẩm</button>
-                            <a href="/vendor/products" class="btn btn-outline-secondary rounded-pill px-4">Hủy bỏ</a>
-                        </div>
-                    </form>
-
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div th:replace="~{layout/main :: footer}"></div>
-</body>
-</html>
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head(${product.id != null ? 'Chỉnh Sửa Sản Phẩm' : 'Thêm Sản Phẩm Mới'})}"></head>
+<body>
+    <div th:replace="~{layout/main :: navbar}"></div>
+    <div th:replace="~{layout/main :: alerts}"></div>
+
+    <div class="container main-content mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card border-0 shadow-lg rounded-4 p-4 bg-white">
+                    <h3 class="fw-bold mb-4">
+                        <i class="fa-solid fa-box text-primary me-2"></i>
+                        <span th:text="${product.id != null ? 'Chỉnh Sửa Sản Phẩm #' + product.id : 'Thêm Sản Phẩm Mới Mới'}">Thêm Sản Phẩm</span>
+                    </h3>
+
+                    <form action="/vendor/products/save" method="post" th:object="${product}">
+                        <input type="hidden" th:field="*{id}">
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Tên sản phẩm *</label>
+                            <input type="text" th:field="*{name}" class="form-control" placeholder="Nhập tên sản phẩm" required>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Danh mục *</label>
+                                <select name="categoryId" class="form-select" required>
+                                    <option value="" disabled selected>-- Chọn danh mục --</option>
+                                    <option th:each="cat : ${categories}"
+                                            th:value="${cat.id}"
+                                            th:text="${cat.name}"
+                                            th:selected="${product.category != null and product.category.id == cat.id}">Danh mục</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Trạng thái</label>
+                                <select th:field="*{status}" class="form-select">
+                                    <option value="ACTIVE">Hoạt Động (ACTIVE)</option>
+                                    <option value="INACTIVE">Tạm Ngưng (INACTIVE)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Giá bán (VNĐ) *</label>
+                                <input type="number" step="1000" th:field="*{price}" class="form-control" placeholder="VNĐ" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Số lượng tồn kho *</label>
+                                <input type="number" th:field="*{stockQuantity}" class="form-control" placeholder="Số lượng" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">URL Hình ảnh sản phẩm</label>
+                            <input type="text" th:field="*{imageUrl}" class="form-control" placeholder="https://example.com/image.jpg">
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label fw-bold mb-0">Mô tả sản phẩm</label>
+                                <button type="button" class="btn btn-sm btn-outline-warning rounded-pill px-3 shadow-xs" onclick="generateAiSeoDescription()" id="btn-generate-ai">
+                                    <i class="fa-solid fa-wand-magic-sparkles me-1"></i> AI Viết mô tả chuẩn SEO
+                                </button>
+                            </div>
+                            <textarea th:field="*{description}" id="productDescription" class="form-control" rows="6" placeholder="Mô tả thông số, đặc điểm nổi bật của sản phẩm..."></textarea>
+                            <div class="form-text small text-muted"><i class="fa-solid fa-circle-info me-1"></i>Tính năng AI Cục bộ (Local SLM/NLP) tự động tối ưu hóa từ khóa và cấu trúc bảo hành 24 tháng.</div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary rounded-pill px-4"><i class="fa-solid fa-floppy-disk me-1"></i>Lưu Sản Phẩm</button>
+                            <a href="/vendor/products" class="btn btn-outline-secondary rounded-pill px-4">Hủy bỏ</a>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{layout/main :: footer}"></div>
+
+    <script>
+        async function generateAiSeoDescription() {
+            const nameInput = document.querySelector('input[name="name"]');
+            const catSelect = document.querySelector('select[name="categoryId"]');
+            const btn = document.getElementById('btn-generate-ai');
+            const descArea = document.getElementById('productDescription');
+            
+            if (!nameInput || !nameInput.value.trim()) {
+                alert('Vui lòng nhập tên sản phẩm trước khi tạo mô tả AI!');
+                if (nameInput) nameInput.focus();
+                return;
+            }
+            
+            const productName = nameInput.value.trim();
+            const categoryName = (catSelect && catSelect.selectedIndex > 0) ? catSelect.options[catSelect.selectedIndex].text : 'Nội thất';
+            
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> AI đang sinh nội dung...';
+            
+            try {
+                const resp = await fetch('/api/ai/admin/generate-seo', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ productName: productName, categoryName: categoryName, keywords: 'chính hãng, độ bền cao, bảo hành 24 tháng' })
+                });
+                if (resp.ok) {
+                    const data = await resp.json();
+                    if (data && data.seoDescription) {
+                        descArea.value = data.seoDescription;
+                    }
+                } else {
+                    alert('Không thể kết nối đến dịch vụ AI. Vui lòng kiểm tra lại!');
+                }
+            } catch (e) {
+                console.error(e);
+                alert('Đã xảy ra lỗi khi tạo mô tả AI.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles me-1"></i> AI Viết mô tả chuẩn SEO';
+            }
+        }
+    </script>
+
+</body>
+</html>

@@ -21,27 +21,9 @@
             </div>
         </div>
 
-        <!-- Navigation Tabs -->
-        <ul class="nav nav-pills mb-4 gap-2">
-            <li class="nav-item">
-                <a class="nav-link bg-white text-dark shadow-sm rounded-pill px-4" href="/admin/dashboard"><i class="fa-solid fa-chart-line me-2 text-info"></i>Tổng Quan</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link bg-white text-dark shadow-sm rounded-pill px-4" href="/admin/vendors"><i class="fa-solid fa-store me-2 text-primary"></i>Duyệt Cửa Hàng</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link bg-white text-dark shadow-sm rounded-pill px-4" href="/admin/categories"><i class="fa-solid fa-layer-group me-2 text-success"></i>Danh Mục Sản Phẩm</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link bg-white text-dark shadow-sm rounded-pill px-4" href="/admin/users"><i class="fa-solid fa-users me-2 text-warning"></i>Người Dùng</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link bg-white text-dark shadow-sm rounded-pill px-4" href="/admin/orders"><i class="fa-solid fa-receipt me-2 text-danger"></i>Toàn Bộ Đơn Hàng</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link active rounded-pill px-4" href="/admin/settings"><i class="fa-solid fa-gear me-2"></i>Cấu Hình Website</a>
-            </li>
-        </ul>
+        <!-- Admin Header & Fixed Complete Navigation -->
+        <div th:replace="~{admin/common :: adminHeader('settings')}"></div>
+
 
         <!-- Website Settings Form -->
         <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-5">
@@ -73,7 +55,7 @@
 
                     <div class="col-12">
                         <label class="form-label fw-bold">Địa Chỉ Trụ Sở Chính / Chuỗi Showroom</label>
-                        <input type="text" th:field="*{address}" class="form-control" placeholder="Hệ thống Showroom FurniHome toàn quốc: Hà Nội - Đà Nẵng - TP. Hồ Chí Minh">
+                        <input type="text" th:field="*{address}" class="form-control" placeholder="Hệ thống Chuỗi Showroom FurniHome: Cầu Giấy - Đống Đa - Hà Đông | Kho Tổng Nam Từ Liêm">
                     </div>
 
                     <div class="col-12">
