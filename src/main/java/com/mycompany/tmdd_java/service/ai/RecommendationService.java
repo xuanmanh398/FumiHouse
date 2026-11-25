@@ -29,11 +29,48 @@ public class RecommendationService {
     private OrderItemRepository orderItemRepository;
 
     /**
+     * DTO POJO cho sản phẩm trong gói Combo, tránh lỗi Lazy Loading Hibernate Proxy
+     */
+    public static class SmartComboItemDto {
+        private Long id;
+        private String name;
+        private BigDecimal price;
+        private String priceFormatted;
+        private String imageUrl;
+        private String material;
+
+        public SmartComboItemDto() {}
+        public SmartComboItemDto(Product p) {
+            if (p != null) {
+                this.id = p.getId();
+                this.name = p.getName();
+                this.price = p.getPrice();
+                this.priceFormatted = String.format("%,.0f đ", p.getPrice() != null ? p.getPrice() : BigDecimal.ZERO);
+                this.imageUrl = p.getImageUrl();
+                this.material = p.getMaterial();
+            }
+        }
+
+        public Long getId() { return id; }
+        public void setId(Long id) { this.id = id; }
+        public String getName() { return name; }
+        public void setName(String name) { this.name = name; }
+        public BigDecimal getPrice() { return price; }
+        public void setPrice(BigDecimal price) { this.price = price; }
+        public String getPriceFormatted() { return priceFormatted; }
+        public void setPriceFormatted(String priceFormatted) { this.priceFormatted = priceFormatted; }
+        public String getImageUrl() { return imageUrl; }
+        public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+        public String getMaterial() { return material; }
+        public void setMaterial(String material) { this.material = material; }
+    }
+
+    /**
      * DTO đại diện cho một Gói Combo được AI phát hiện từ dữ liệu mua hàng thực tế
      */
     public static class SmartComboSuggestion {
         private String comboName;
-        private List<Product> items;
+        private List<SmartComboItemDto> items = new ArrayList<>();
         private BigDecimal originalTotal;
         private BigDecimal suggestedPrice;
         private int discountPercent;
@@ -42,10 +79,14 @@ public class RecommendationService {
 
         public SmartComboSuggestion() {}
 
-        public SmartComboSuggestion(String comboName, List<Product> items, BigDecimal originalTotal, 
+        public SmartComboSuggestion(String comboName, List<Product> productList, BigDecimal originalTotal, 
                                     BigDecimal suggestedPrice, int discountPercent, double confidence, String rationale) {
             this.comboName = comboName;
-            this.items = items;
+            if (productList != null) {
+                for (Product p : productList) {
+                    this.items.add(new SmartComboItemDto(p));
+                }
+            }
             this.originalTotal = originalTotal;
             this.suggestedPrice = suggestedPrice;
             this.discountPercent = discountPercent;
@@ -54,13 +95,21 @@ public class RecommendationService {
         }
 
         public String getComboName() { return comboName; }
+        public String getSuggestedComboName() { return comboName; }
         public void setComboName(String comboName) { this.comboName = comboName; }
-        public List<Product> getItems() { return items; }
-        public void setItems(List<Product> items) { this.items = items; }
+        public List<SmartComboItemDto> getItems() { return items; }
+        public void setItems(List<SmartComboItemDto> items) { this.items = items; }
         public BigDecimal getOriginalTotal() { return originalTotal; }
         public void setOriginalTotal(BigDecimal originalTotal) { this.originalTotal = originalTotal; }
+        public String getTotalOriginalPriceFormatted() { 
+            return String.format("%,.0f đ", originalTotal != null ? originalTotal : BigDecimal.ZERO); 
+        }
         public BigDecimal getSuggestedPrice() { return suggestedPrice; }
+        public BigDecimal getComboPrice() { return suggestedPrice; }
         public void setSuggestedPrice(BigDecimal suggestedPrice) { this.suggestedPrice = suggestedPrice; }
+        public String getComboPriceFormatted() { 
+            return String.format("%,.0f đ", suggestedPrice != null ? suggestedPrice : BigDecimal.ZERO); 
+        }
         public int getDiscountPercent() { return discountPercent; }
         public void setDiscountPercent(int discountPercent) { this.discountPercent = discountPercent; }
         public double getConfidence() { return confidence; }
