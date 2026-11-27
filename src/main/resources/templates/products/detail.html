@@ -776,42 +776,42 @@
 
 
 
-        <!-- ============================================================== -->
-        <!-- AI RECOMMENDATION SECTION: HYBRID DATA MINING & AI ADVISOR    -->
+<!-- ============================================================== -->
+        <!-- AI RECOMMENDATION SECTION: SMART RECOMMENDATIONS & CROSS-SELL  -->
         <!-- ============================================================== -->
         <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mb-5 border-top border-4 border-warning">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4 pb-3 border-bottom">
                 <div>
                     <div class="d-flex align-items-center gap-2 mb-1">
                         <span class="badge bg-warning text-dark px-2 py-1 rounded-pill small fw-bold">
-                            <i class="fa-solid fa-wand-magic-sparkles me-1"></i> FurniAI Engine
+                            <i class="fa-solid fa-wand-magic-sparkles me-1"></i> FurniAI Gợi Ý
                         </span>
-                        <h4 class="fw-bold mb-0 text-slate-900">Gợi Ý Mua Sắm Thông Minh Cùng Chuyên Gia Nội Thất</h4>
+                        <h4 class="fw-bold mb-0 text-slate-900">Gợi Ý Mua Sắm Dành Riêng Cho Bạn</h4>
                     </div>
-                    <small class="text-muted">Được tính toán bởi thuật toán Khai phá dữ liệu (Apriori Market Basket) &amp; Độ tương đồng Cosine kết hợp mô hình AI tư vấn cục bộ</small>
+                    <small class="text-muted">Gợi ý phối đồ hoàn hảo cho không gian sống và các mẫu sản phẩm đồng điệu phong cách</small>
                 </div>
                 <button type="button" class="btn btn-warning rounded-pill px-4 fw-semibold text-white shadow-xs" onclick="toggleFurniBot(); sendFurniBotChip('Tư vấn cho tôi về sản phẩm này');" style="background-color: #ea580c !important; border: none;">
                     <i class="fa-solid fa-comments me-2"></i> Trò chuyện với FurniBot
                 </button>
             </div>
 
-            <!-- Tab 1: Khách hàng thường mua cùng (Apriori Algorithm) -->
+            <!-- Khối 1: Thường được mua cùng (Sản phẩm phối bộ / Mua kèm combo) -->
             <div th:if="${frequentlyBoughtProducts != null and !frequentlyBoughtProducts.isEmpty()}" class="mb-4">
                 <div class="d-flex align-items-center justify-content-between mb-3">
                     <h6 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
-                        <i class="fa-solid fa-bag-shopping text-warning fs-5"></i>
-                        <span>Thường được mua cùng (Thuật toán Apriori)</span>
-                        <span class="badge bg-danger-subtle text-danger rounded-pill small ms-1">Ưu đãi Combo</span>
+                        <i class="fa-solid fa-cart-plus text-warning fs-5"></i>
+                        <span>Thường được mua cùng</span>
+                        <span class="badge bg-danger-subtle text-danger rounded-pill small ms-1">Gợi ý phối bộ</span>
                     </h6>
-                    <small class="text-muted">Khách đặt sản phẩm này cũng đồng thời đặt kèm</small>
+                    <small class="text-muted">Các món nội thất phối hợp hoàn hảo cùng không gian</small>
                 </div>
                 <div class="row g-3">
                     <div class="col-6 col-md-4 col-lg-3" th:each="p : ${frequentlyBoughtProducts}">
-                        <div class="card card-product h-100 shadow-sm border rounded-3 p-2 bg-slate-50 hover-shadow transition" style="cursor: pointer;" th:onclick="'window.location.href='/products/' + ${p.id} + '''">
-                            <div class="position-relative overflow-hidden rounded-2 mb-2 bg-white" style="height: 140px;">
-                                <img th:src="${p.imageUrl}" class="w-100 h-100 object-fit-cover" th:alt="${p.name}" onerror="this.src='https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=300'">
+                        <div class="card card-product h-100 shadow-sm border rounded-4 p-2 bg-slate-50 hover-shadow transition" style="cursor: pointer;" th:onclick="'window.location.href=\'/products/' + ${p.id} + '\''">
+                            <div class="position-relative overflow-hidden rounded-3 mb-2 bg-white d-flex align-items-center justify-content-center p-2" style="height: 180px;">
+                                <img th:src="${p.imageUrl}" class="w-100 h-100" style="object-fit: contain; max-height: 100%; transition: transform 0.25s ease;" th:alt="${p.name}" onerror="this.src='https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=300'">
                                 <span class="position-absolute top-0 start-0 m-2 badge bg-warning text-dark shadow-xs" style="font-size: 10px;">
-                                    <i class="fa-solid fa-link me-1"></i>Mua kèm
+                                    <i class="fa-solid fa-link me-1"></i>Mua kèm combo
                                 </span>
                             </div>
                             <h6 class="fw-bold text-dark line-clamp-2 mb-1" style="font-size: 0.9rem;" th:text="${p.name}">Tên sản phẩm</h6>
@@ -824,23 +824,23 @@
                 </div>
             </div>
 
-            <!-- Tab 2: Sản phẩm tương đồng phong cách & vật liệu (Cosine Similarity) -->
+            <!-- Khối 2: Đồng điệu về phong cách & chất liệu (Sản phẩm cùng phân khúc / So sánh lựa chọn) -->
             <div th:if="${aiRecommendedProducts != null and !aiRecommendedProducts.isEmpty()}">
                 <div class="d-flex align-items-center justify-content-between mb-3">
                     <h6 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
                         <i class="fa-solid fa-shapes text-primary fs-5"></i>
-                        <span>Đồng điệu về vật liệu &amp; phân khúc giá (Cosine Similarity)</span>
-                        <span class="badge bg-primary-subtle text-primary rounded-pill small ms-1">Độ tương thích cao</span>
+                        <span>Đồng điệu về phong cách &amp; chất liệu</span>
+                        <span class="badge bg-primary-subtle text-primary rounded-pill small ms-1">Cùng phân khúc</span>
                     </h6>
-                    <small class="text-muted">Tính theo tỷ lệ chất liệu, danh mục và khoảng giá</small>
+                    <small class="text-muted">Các mẫu sản phẩm tương tự cùng danh mục và chất liệu</small>
                 </div>
                 <div class="row g-3">
                     <div class="col-6 col-md-4 col-lg-3" th:each="p : ${aiRecommendedProducts}">
-                        <div class="card card-product h-100 shadow-sm border rounded-3 p-2 bg-slate-50 hover-shadow transition" style="cursor: pointer;" th:onclick="'window.location.href='/products/' + ${p.id} + '''">
-                            <div class="position-relative overflow-hidden rounded-2 mb-2 bg-white" style="height: 140px;">
-                                <img th:src="${p.imageUrl}" class="w-100 h-100 object-fit-cover" th:alt="${p.name}" onerror="this.src='https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=300'">
+                        <div class="card card-product h-100 shadow-sm border rounded-4 p-2 bg-slate-50 hover-shadow transition" style="cursor: pointer;" th:onclick="'window.location.href=\'/products/' + ${p.id} + '\''">
+                            <div class="position-relative overflow-hidden rounded-3 mb-2 bg-white d-flex align-items-center justify-content-center p-2" style="height: 180px;">
+                                <img th:src="${p.imageUrl}" class="w-100 h-100" style="object-fit: contain; max-height: 100%; transition: transform 0.25s ease;" th:alt="${p.name}" onerror="this.src='https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=300'">
                                 <span class="position-absolute top-0 start-0 m-2 badge bg-primary shadow-xs" style="font-size: 10px;">
-                                    <i class="fa-solid fa-percent me-1"></i>Hợp phong cách
+                                    <i class="fa-solid fa-thumbs-up me-1"></i>Cùng phong cách
                                 </span>
                             </div>
                             <h6 class="fw-bold text-dark line-clamp-2 mb-1" style="font-size: 0.9rem;" th:text="${p.name}">Tên sản phẩm</h6>
@@ -853,7 +853,6 @@
                 </div>
             </div>
         </div>
-
 
     <script th:inline="javascript">
         /*<![CDATA[*/

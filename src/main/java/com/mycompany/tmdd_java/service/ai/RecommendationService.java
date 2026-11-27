@@ -245,8 +245,72 @@ public class RecommendationService {
             }
         }
 
-        // Fallback: Nếu lịch sử mua hàng còn ít, dùng Cosine Similarity gợi ý sản phẩm đồng điệu
-        return getSimilarProducts(productId, limit);
+        // Fallback: Tìm các sản phẩm phối hợp bổ trợ (Complementary Cross-Selling / Phối đồ trọn bộ)
+        // Ví dụ: Khách xem Sofa -> Gợi ý Bàn trà, Kệ; Xem Bàn làm việc -> Gợi ý Ghế công thái học
+        Optional<Product> targetOpt = productRepository.findById(productId);
+        if (targetOpt.isEmpty()) {
+            return Collections.emptyList();
+        }
+        Product target = targetOpt.get();
+        String targetName = target.getName().toLowerCase();
+        Long targetCatId = target.getCategory() != null ? target.getCategory().getId() : null;
+
+        List<Product> allActive = productRepository.findByStatus(ProductStatus.ACTIVE);
+        List<Product> similarList = getSimilarProducts(productId, limit);
+        Set<Long> excludedIds = new HashSet<>();
+        excludedIds.add(productId);
+        for (Product sp : similarList) {
+            excludedIds.add(sp.getId());
+        }
+
+        // Xác định từ khóa phối đồ bổ trợ theo không gian sống
+        List<String> complementaryKeywords = new ArrayList<>();
+        if (targetName.contains("sofa") || targetName.contains("ghế thư giãn") || targetName.contains("ghế đôn")) {
+            complementaryKeywords.addAll(Arrays.asList("bàn trà", "kệ tivi", "đèn", "thảm", "bàn góc"));
+        } else if (targetName.contains("bàn trà")) {
+            complementaryKeywords.addAll(Arrays.asList("sofa", "ghế thư giãn", "thảm", "đèn"));
+        } else if (targetName.contains("bàn ăn")) {
+            complementaryKeywords.addAll(Arrays.asList("ghế ăn", "tủ bếp", "bàn đảo", "đèn"));
+        } else if (targetName.contains("ghế ăn")) {
+            complementaryKeywords.addAll(Arrays.asList("bàn ăn", "tủ rượu", "đèn"));
+        } else if (targetName.contains("bàn làm việc") || targetName.contains("bàn học") || targetName.contains("bàn đào tạo")) {
+            complementaryKeywords.addAll(Arrays.asList("ghế làm việc", "ghế công thái học", "ghế xoay", "kệ sách", "hộc tủ"));
+        } else if (targetName.contains("ghế làm việc") || targetName.contains("ghế xoay") || targetName.contains("công thái học")) {
+            complementaryKeywords.addAll(Arrays.asList("bàn làm việc", "bàn nâng hạ", "kệ sách", "tủ"));
+        } else if (targetName.contains("giường")) {
+            complementaryKeywords.addAll(Arrays.asList("tab đầu giường", "tủ quần áo", "bàn trang điểm", "đèn"));
+        } else {
+            complementaryKeywords.addAll(Arrays.asList("bàn", "ghế", "đèn", "kệ"));
+        }
+
+        List<Product> complementary = new ArrayList<>();
+        // Lượt 1: Quét sản phẩm có tên khớp với từ khóa bổ trợ
+        for (Product p : allActive) {
+            if (excludedIds.contains(p.getId())) continue;
+            String pName = p.getName().toLowerCase();
+            for (String kw : complementaryKeywords) {
+                if (pName.contains(kw)) {
+                    complementary.add(p);
+                    excludedIds.add(p.getId());
+                    break;
+                }
+            }
+            if (complementary.size() >= limit) break;
+        }
+
+        // Lượt 2: Nếu chưa đủ số lượng, bổ sung các sản phẩm khác danh mục
+        if (complementary.size() < limit) {
+            for (Product p : allActive) {
+                if (excludedIds.contains(p.getId())) continue;
+                if (targetCatId != null && p.getCategory() != null && !p.getCategory().getId().equals(targetCatId)) {
+                    complementary.add(p);
+                    excludedIds.add(p.getId());
+                }
+                if (complementary.size() >= limit) break;
+            }
+        }
+
+        return complementary.isEmpty() ? similarList : complementary;
     }
 
     /**
