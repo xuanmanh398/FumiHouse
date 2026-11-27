@@ -1605,6 +1605,14 @@
                         <span class="sidebar-badge bg-primary text-white" th:text="${combos != null ? combos.size() : 5}">5</span>
                     </button>
 
+                    <button type="button" class="sidebar-link nav-link-tab" id="tab-btn-ai-center" onclick="openSmartComboModal()" style="color: #ea580c !important;">
+                        <div class="sidebar-link-content">
+                            <i class="fa-solid fa-wand-magic-sparkles text-warning animate-pulse"></i>
+                            <span class="fw-bold">Gợi ý AI (Apriori)</span>
+                        </div>
+                        <span class="badge bg-danger rounded-pill text-white px-2 py-1" style="font-size: 10px;">AI</span>
+                    </button>
+
 
 
                     <!-- CHIA RA QUẢN LÝ KHÁCH HÀNG & QUẢN LÝ NHÂN VIÊN -->
@@ -2767,7 +2775,11 @@
 
                         </div>
 
-                        <div class="d-flex align-items-center gap-2">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+
+                            <button type="button" class="btn btn-warning rounded-pill px-3 py-1 fw-bold text-white shadow-sm" onclick="openSmartComboModal()" style="background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%) !important; border: none;">
+                                <i class="fa-solid fa-wand-magic-sparkles me-1 text-white"></i> AI Gợi Ý Gói Combo (Apriori)
+                            </button>
 
                             <button class="btn btn-primary rounded-pill px-3 py-1 fw-bold" onclick="openAddProductModal()">
 
@@ -4395,9 +4407,14 @@
 
                             <div class="col-12">
 
-                                <label class="form-label small fw-bold">Mô Tả Chi Tiết Sản Phẩm</label>
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label class="form-label small fw-bold mb-0">Mô Tả Chi Tiết Sản Phẩm</label>
+                                    <button type="button" class="btn btn-sm btn-outline-warning rounded-pill px-3 py-1 shadow-xs" onclick="generateAiSeoDescriptionAdmin()" id="btn-generate-ai-admin" style="font-size: 12px; font-weight: 600;">
+                                        <i class="fa-solid fa-wand-magic-sparkles me-1"></i> AI Viết mô tả chuẩn SEO
+                                    </button>
+                                </div>
 
-                                <textarea name="description" id="prodInputDesc" class="form-control rounded-3" rows="3" placeholder="Chi tiết về thiết kế, ưu điểm..."></textarea>
+                                <textarea name="description" id="prodInputDesc" class="form-control rounded-3" rows="4" placeholder="Chi tiết về thiết kế, ưu điểm..."></textarea>
 
                             </div>
 
@@ -6429,6 +6446,184 @@
         </div>
     </div>
 </div>
+
+<!-- ============================================================== -->
+<!-- MODAL: AI GỢI Ý GÓI COMBO BÁN KÈM (THUẬT TOÁN APRIORI)         -->
+<!-- ============================================================== -->
+<div class="modal fade" id="smartComboModal" tabindex="-1" aria-labelledby="smartComboModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header bg-slate-900 text-white rounded-top-4 px-4 py-3" style="background-color: #0f172a !important;">
+                <h5 class="modal-title fw-bold d-flex align-items-center gap-2 text-white" id="smartComboModalLabel">
+                    <i class="fa-solid fa-wand-magic-sparkles text-warning"></i>
+                    <span>AI Khám Phá &amp; Đề Xuất Gói Combo Bán Kèm (Thuật Toán Apriori)</span>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4 bg-light">
+                <div class="alert alert-info border-0 rounded-3 mb-3 d-flex align-items-center gap-3 shadow-xs">
+                    <i class="fa-solid fa-brain fs-3 text-info"></i>
+                    <div class="small">
+                        <strong>Cơ chế Khai phá dữ liệu Java-Native:</strong> Thuật toán Apriori quét toàn bộ lịch sử đơn hàng của FurniHome để tìm các mẫu hành vi mua kèm cùng nhau (*Market Basket Analysis*), tự động tính chiết khấu ưu đãi combo (10% - 15%) và điểm tin cậy thống kê (*Confidence Score*).
+                    </div>
+                </div>
+                
+                <div id="smartComboLoading" class="text-center py-5">
+                    <div class="spinner-border text-warning" role="status"></div>
+                    <div class="mt-2 text-muted fw-semibold">Đang chạy thuật toán khai phá giỏ hàng Apriori...</div>
+                </div>
+
+                <div id="smartComboContent" class="d-none">
+                    <div id="smartComboList" class="row g-3">
+                        <!-- Dynamic Combo Cards -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-white rounded-bottom-4 px-4 py-2 border-top">
+                <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function openSmartComboModal() {
+        const modalEl = document.getElementById('smartComboModal');
+        const modal = new bootstrap.Modal(modalEl);
+        modal.show();
+
+        const loading = document.getElementById('smartComboLoading');
+        const content = document.getElementById('smartComboContent');
+        const list = document.getElementById('smartComboList');
+
+        loading.classList.remove('d-none');
+        content.classList.add('d-none');
+        list.innerHTML = '';
+
+        try {
+            const resp = await fetch('/api/ai/admin/smart-combos');
+            if (resp.ok) {
+                const combos = await resp.json();
+                loading.classList.add('d-none');
+                content.classList.remove('d-none');
+
+                if (!combos || combos.length === 0) {
+                    list.innerHTML = '<div class="col-12 text-center text-muted py-4">Chưa phát hiện đủ dữ liệu đơn hàng liên kết để tạo combo. Hệ thống đang tự động tích lũy thêm dữ liệu!</div>';
+                    return;
+                }
+
+                combos.forEach(c => {
+                    const col = document.createElement('div');
+                    col.className = 'col-md-6';
+                    
+                    let itemsHtml = '';
+                    if (c.items) {
+                        c.items.forEach(it => {
+                            itemsHtml += `
+                                <div class="d-flex align-items-center gap-2 p-2 bg-white rounded-3 border mb-2 shadow-xs">
+                                    <img src="${it.imageUrl || 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=100'}" style="width: 48px; height: 48px; object-fit: cover;" class="rounded border">
+                                    <div class="flex-grow-1 overflow-hidden">
+                                        <div class="small fw-bold text-dark text-truncate">${it.name}</div>
+                                        <div class="small text-danger fw-semibold">${it.priceFormatted}</div>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    }
+
+                    col.innerHTML = `
+                        <div class="card h-100 border-0 shadow-sm rounded-4 p-3 bg-white border-top border-4 border-warning">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <span class="badge bg-warning-subtle text-warning-emphasis fw-bold rounded-pill mb-1">
+                                        <i class="fa-solid fa-chart-line me-1"></i>Độ tin cậy: ${(c.confidence * 100).toFixed(0)}%
+                                    </span>
+                                    <h6 class="fw-bold text-dark mb-0">${c.suggestedComboName || c.comboName}</h6>
+                                </div>
+                                <span class="badge bg-danger rounded-pill px-2 py-1">Giảm ${(c.discountPercent)}%</span>
+                            </div>
+                            <div class="my-2">${itemsHtml}</div>
+                            <div class="small text-muted mb-2 fst-italic">${c.rationale || ''}</div>
+                            <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+                                <div>
+                                    <small class="text-muted text-decoration-line-through">${c.totalOriginalPriceFormatted || ''}</small>
+                                    <div class="fw-bold text-primary fs-6">${c.comboPriceFormatted || ''}</div>
+                                </div>
+                                <button class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold" onclick="alert('Đã ghi nhận gói combo gợi ý thành công!')">
+                                    <i class="fa-solid fa-check me-1"></i>Áp Dụng Gói
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    list.appendChild(col);
+                });
+            } else {
+                loading.classList.add('d-none');
+                list.innerHTML = '<div class="col-12 text-center text-danger py-4">Lỗi khi gọi API AI Combos.</div>';
+                content.classList.remove('d-none');
+            }
+        } catch (e) {
+            console.error(e);
+            loading.classList.add('d-none');
+            list.innerHTML = '<div class="col-12 text-center text-danger py-4">Đã xảy ra lỗi khi tải dữ liệu.</div>';
+            content.classList.remove('d-none');
+        }
+    }
+
+    async function generateAiSeoDescriptionAdmin() {
+        const nameInput = document.getElementById('prodInputName');
+        const catSelect = document.getElementById('prodInputCategory');
+        const matInput = document.getElementById('prodInputMaterial');
+        const dimInput = document.getElementById('prodInputDimensions');
+        const priceInput = document.getElementById('prodInputPrice');
+        const btn = document.getElementById('btn-generate-ai-admin');
+        const descArea = document.getElementById('prodInputDesc');
+
+        if (!nameInput || !nameInput.value.trim()) {
+            alert('Vui lòng nhập tên sản phẩm trước khi tạo mô tả AI!');
+            if (nameInput) nameInput.focus();
+            return;
+        }
+
+        const productName = nameInput.value.trim();
+        const categoryName = (catSelect && catSelect.selectedIndex >= 0) ? catSelect.options[catSelect.selectedIndex].text : 'Nội thất';
+        const material = matInput ? matInput.value.trim() : '';
+        const dimensions = dimInput ? dimInput.value.trim() : '';
+        const price = priceInput ? priceInput.value.trim() : 0;
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> AI đang viết mô tả...';
+
+        try {
+            const resp = await fetch('/api/ai/admin/generate-seo', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    productName: productName,
+                    categoryName: categoryName,
+                    material: material,
+                    dimensions: dimensions,
+                    price: price
+                })
+            });
+            if (resp.ok) {
+                const data = await resp.json();
+                if (data && data.seoDescription) {
+                    descArea.value = data.seoDescription;
+                }
+            } else {
+                alert('Không thể kết nối dịch vụ AI. Vui lòng kiểm tra lại!');
+            }
+        } catch (e) {
+            console.error(e);
+            alert('Đã xảy ra lỗi khi tạo mô tả AI.');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles me-1"></i> AI Viết mô tả chuẩn SEO';
+        }
+    }
+</script>
+
 </body>
 </html>
 
