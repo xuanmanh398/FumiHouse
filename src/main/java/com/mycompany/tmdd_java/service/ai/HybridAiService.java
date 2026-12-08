@@ -13,9 +13,10 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * Lớp điều phối kiến trúc Hybrid AI (Kết hợp Hướng 1 & Hướng 2):
+ * Lớp điều phối kiến trúc Hybrid AI Triple-Engine:
  * Tầng 1: Thuật toán ML Java (Cosine Similarity + Apriori) lọc đúng số liệu từ MySQL
- * Tầng 2: Local SLM (Ollama) / Chuyên gia NLP diễn đạt câu trả lời tiếng Việt tự nhiên
+ * Tầng 2: Google Gemini API (khi cấu hình API Key) - Tự động nhận diện Model
+ * Tầng 3: Local SLM (Ollama) / Chuyên gia NLP diễn đạt tiếng Việt tự nhiên (100% Offline)
  */
 @Service
 public class HybridAiService {
@@ -25,6 +26,9 @@ public class HybridAiService {
 
     @Autowired
     private OllamaClientService ollamaClientService;
+
+    @Autowired
+    private GeminiClientService geminiClientService;
 
     public static class ChatRequest {
         private String message;
@@ -95,29 +99,64 @@ public class HybridAiService {
 
         List<Product> relevantProducts = new ArrayList<>();
 
-        // 1. Phân tích ngữ cảnh & tìm kiếm sản phẩm phù hợp qua thuật toán Java (Hướng 1)
-        if (productId != null && productId > 0) {
-            // Nếu khách đang xem 1 sản phẩm cụ thể -> lấy sản phẩm đồng điệu (Cosine) hoặc mua kèm (Apriori)
-            if (userMsg.toLowerCase().contains("kèm") || userMsg.toLowerCase().contains("combo") || userMsg.toLowerCase().contains("cùng")) {
-                relevantProducts = recommendationService.getFrequentlyBoughtTogether(productId, 3);
+        // 1. Phân tích ngữ cảnh & tìm kiếm sản phẩm phù hợp
+        String lowerMsg = userMsg.toLowerCase();
+        boolean isPolicyQuestion = lowerMsg.contains("vận chuyển") || lowerMsg.contains("giao hàng")
+                || lowerMsg.contains("xe tải") || lowerMsg.contains("lắp đặt") || lowerMsg.contains("phí ship")
+                || lowerMsg.contains("bảo hành") || lowerMsg.contains("sửa chữa");
+
+        if (!isPolicyQuestion) {
+            if (productId != null && productId > 0) {
+                if (lowerMsg.contains("kèm") || lowerMsg.contains("combo") || lowerMsg.contains("cùng")) {
+                    relevantProducts = recommendationService.getFrequentlyBoughtTogether(productId, 3);
+                } else {
+                    relevantProducts = recommendationService.getSimilarProducts(productId, 3);
+                }
             } else {
-                relevantProducts = recommendationService.getSimilarProducts(productId, 3);
+                Double budget = extractBudgetFromMessage(userMsg);
+                relevantProducts = recommendationService.searchSmartRecommendations(userMsg, budget, 3);
             }
-        } else {
-            // Trích xuất ngân sách nếu người dùng có nhập số tiền (VD: "dưới 20 triệu", "tầm 15tr", "30 triệu")
-            Double budget = extractBudgetFromMessage(userMsg);
-            relevantProducts = recommendationService.searchSmartRecommendations(userMsg, budget, 3);
         }
 
-        // 2. Chuyển ngữ cảnh sản phẩm cho Bộ máy ngôn ngữ xử lý (Hướng 2 - Ollama hoặc NLP)
-        String replyText = ollamaClientService.generateAdvisorResponse(userMsg, relevantProducts);
-        String engineName = ollamaClientService.isOllamaAvailable() ? "Ollama Local SLM (Qwen2.5)" : "FurniHome Hybrid AI Engine";
+        // 2. Chuyển ngữ cảnh sản phẩm cho Bộ máy ngôn ngữ xử lý:
+        // Cấp 1: Google Gemini API (Nếu có cấu hình API Key)
+        // Cấp 2: Ollama Local SLM (Nếu Gemini không cấu hình)
+        // Cấp 3: Bộ máy NLP Chuyên gia Nội thất thuần Java
+        String replyText = null;
+        String engineName = "FurniHome Hybrid AI Engine";
+
+        if (geminiClientService != null && geminiClientService.isGeminiAvailable()) {
+            replyText = geminiClientService.generateAdvisorResponse(userMsg, relevantProducts);
+            if (replyText != null && !replyText.isBlank()) {
+                engineName = "Google Gemini (" + geminiClientService.getDetectedModel() + ")";
+            }
+        }
+
+        if (replyText == null || replyText.isBlank()) {
+            replyText = ollamaClientService.generateAdvisorResponse(userMsg, relevantProducts);
+            if (ollamaClientService.isOllamaAvailable()) {
+                engineName = "Ollama Local SLM (Qwen2.5)";
+            }
+        }
 
         List<ProductCardDto> dtoList = relevantProducts.stream()
                 .map(ProductCardDto::new)
                 .collect(Collectors.toList());
 
         return new ChatResponse(replyText, dtoList, engineName);
+    }
+
+    /**
+     * Tự động sinh mô tả SEO kết hợp Gemini và Fallback
+     */
+    public String generateSeoDescription(String productName, String category, String material, String dimensions, BigDecimal price) {
+        if (geminiClientService != null && geminiClientService.isGeminiAvailable()) {
+            String res = geminiClientService.generateSeoDescription(productName, category, material, dimensions, price);
+            if (res != null && !res.isBlank()) {
+                return res;
+            }
+        }
+        return ollamaClientService.generateSeoDescription(productName, category, material, dimensions, price);
     }
 
     /**

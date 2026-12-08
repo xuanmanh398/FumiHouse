@@ -1605,12 +1605,12 @@
                         <span class="sidebar-badge bg-primary text-white" th:text="${combos != null ? combos.size() : 5}">5</span>
                     </button>
 
-                    <button type="button" class="sidebar-link nav-link-tab" id="tab-btn-ai-center" onclick="openSmartComboModal()" style="color: #ea580c !important;">
+                    <button type="button" class="sidebar-link nav-link-tab" id="tab-btn-gemini-config" onclick="openGeminiModal()" style="color: #4f46e5 !important;">
                         <div class="sidebar-link-content">
-                            <i class="fa-solid fa-wand-magic-sparkles text-warning animate-pulse"></i>
-                            <span class="fw-bold">Gợi ý AI (Apriori)</span>
+                            <i class="fa-solid fa-microchip text-primary animate-pulse"></i>
+                            <span class="fw-bold">Google Gemini AI</span>
                         </div>
-                        <span class="badge bg-danger rounded-pill text-white px-2 py-1" style="font-size: 10px;">AI</span>
+                        <span class="badge rounded-pill px-2 py-1" id="geminiSidebarBadge" style="font-size: 10px; background-color: #e0e7ff; color: #4338ca;">Tự động</span>
                     </button>
 
 
@@ -2304,11 +2304,11 @@
 
                                                     <div>
 
-                                                        <strong th:text="${st.staff.fullName}">Nguyễn Văn Hùng</strong>
+                                                        <strong th:text="${st.staff.fullName}"></strong>
 
                                                         <br>
 
-                                                        <small class="text-muted" th:text="'@' + ${st.staff.username}">@staff1</small>
+                                                        <small class="text-muted" th:text="'@' + ${st.staff.username}"></small>
 
                                                     </div>
 
@@ -2318,7 +2318,7 @@
 
                                             <td>
 
-                                                <strong class="text-primary" th:text="${st.completedOrdersCount} + ' đơn'">2 đơn</strong>
+                                                <strong class="text-primary" th:text="${st.completedOrdersCount} + ' đơn'"></strong>
 
                                             </td>
 
@@ -2776,10 +2776,6 @@
                         </div>
 
                         <div class="d-flex align-items-center gap-2 flex-wrap">
-
-                            <button type="button" class="btn btn-warning rounded-pill px-3 py-1 fw-bold text-white shadow-sm" onclick="openSmartComboModal()" style="background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%) !important; border: none;">
-                                <i class="fa-solid fa-wand-magic-sparkles me-1 text-white"></i> AI Gợi Ý Gói Combo (Apriori)
-                            </button>
 
                             <button class="btn btn-primary rounded-pill px-3 py-1 fw-bold" onclick="openAddProductModal()">
 
@@ -6447,129 +6443,7 @@
     </div>
 </div>
 
-<!-- ============================================================== -->
-<!-- MODAL: AI GỢI Ý GÓI COMBO BÁN KÈM (THUẬT TOÁN APRIORI)         -->
-<!-- ============================================================== -->
-<div class="modal fade" id="smartComboModal" tabindex="-1" aria-labelledby="smartComboModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content border-0 shadow-lg rounded-4">
-            <div class="modal-header bg-slate-900 text-white rounded-top-4 px-4 py-3" style="background-color: #0f172a !important;">
-                <h5 class="modal-title fw-bold d-flex align-items-center gap-2 text-white" id="smartComboModalLabel">
-                    <i class="fa-solid fa-wand-magic-sparkles text-warning"></i>
-                    <span>AI Khám Phá &amp; Đề Xuất Gói Combo Bán Kèm (Thuật Toán Apriori)</span>
-                </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body p-4 bg-light">
-                <div class="alert alert-info border-0 rounded-3 mb-3 d-flex align-items-center gap-3 shadow-xs">
-                    <i class="fa-solid fa-brain fs-3 text-info"></i>
-                    <div class="small">
-                        <strong>Cơ chế Khai phá dữ liệu Java-Native:</strong> Thuật toán Apriori quét toàn bộ lịch sử đơn hàng của FurniHome để tìm các mẫu hành vi mua kèm cùng nhau (*Market Basket Analysis*), tự động tính chiết khấu ưu đãi combo (10% - 15%) và điểm tin cậy thống kê (*Confidence Score*).
-                    </div>
-                </div>
-                
-                <div id="smartComboLoading" class="text-center py-5">
-                    <div class="spinner-border text-warning" role="status"></div>
-                    <div class="mt-2 text-muted fw-semibold">Đang chạy thuật toán khai phá giỏ hàng Apriori...</div>
-                </div>
-
-                <div id="smartComboContent" class="d-none">
-                    <div id="smartComboList" class="row g-3">
-                        <!-- Dynamic Combo Cards -->
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer bg-white rounded-bottom-4 px-4 py-2 border-top">
-                <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Đóng</button>
-            </div>
-        </div>
-    </div>
-</div>
-
 <script>
-    async function openSmartComboModal() {
-        const modalEl = document.getElementById('smartComboModal');
-        const modal = new bootstrap.Modal(modalEl);
-        modal.show();
-
-        const loading = document.getElementById('smartComboLoading');
-        const content = document.getElementById('smartComboContent');
-        const list = document.getElementById('smartComboList');
-
-        loading.classList.remove('d-none');
-        content.classList.add('d-none');
-        list.innerHTML = '';
-
-        try {
-            const resp = await fetch('/api/ai/admin/smart-combos');
-            if (resp.ok) {
-                const combos = await resp.json();
-                loading.classList.add('d-none');
-                content.classList.remove('d-none');
-
-                if (!combos || combos.length === 0) {
-                    list.innerHTML = '<div class="col-12 text-center text-muted py-4">Chưa phát hiện đủ dữ liệu đơn hàng liên kết để tạo combo. Hệ thống đang tự động tích lũy thêm dữ liệu!</div>';
-                    return;
-                }
-
-                combos.forEach(c => {
-                    const col = document.createElement('div');
-                    col.className = 'col-md-6';
-                    
-                    let itemsHtml = '';
-                    if (c.items) {
-                        c.items.forEach(it => {
-                            itemsHtml += `
-                                <div class="d-flex align-items-center gap-2 p-2 bg-white rounded-3 border mb-2 shadow-xs">
-                                    <img src="${it.imageUrl || 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=100'}" style="width: 48px; height: 48px; object-fit: cover;" class="rounded border">
-                                    <div class="flex-grow-1 overflow-hidden">
-                                        <div class="small fw-bold text-dark text-truncate">${it.name}</div>
-                                        <div class="small text-danger fw-semibold">${it.priceFormatted}</div>
-                                    </div>
-                                </div>
-                            `;
-                        });
-                    }
-
-                    col.innerHTML = `
-                        <div class="card h-100 border-0 shadow-sm rounded-4 p-3 bg-white border-top border-4 border-warning">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <div>
-                                    <span class="badge bg-warning-subtle text-warning-emphasis fw-bold rounded-pill mb-1">
-                                        <i class="fa-solid fa-chart-line me-1"></i>Độ tin cậy: ${(c.confidence * 100).toFixed(0)}%
-                                    </span>
-                                    <h6 class="fw-bold text-dark mb-0">${c.suggestedComboName || c.comboName}</h6>
-                                </div>
-                                <span class="badge bg-danger rounded-pill px-2 py-1">Giảm ${(c.discountPercent)}%</span>
-                            </div>
-                            <div class="my-2">${itemsHtml}</div>
-                            <div class="small text-muted mb-2 fst-italic">${c.rationale || ''}</div>
-                            <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
-                                <div>
-                                    <small class="text-muted text-decoration-line-through">${c.totalOriginalPriceFormatted || ''}</small>
-                                    <div class="fw-bold text-primary fs-6">${c.comboPriceFormatted || ''}</div>
-                                </div>
-                                <button class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold" onclick="alert('Đã ghi nhận gói combo gợi ý thành công!')">
-                                    <i class="fa-solid fa-check me-1"></i>Áp Dụng Gói
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                    list.appendChild(col);
-                });
-            } else {
-                loading.classList.add('d-none');
-                list.innerHTML = '<div class="col-12 text-center text-danger py-4">Lỗi khi gọi API AI Combos.</div>';
-                content.classList.remove('d-none');
-            }
-        } catch (e) {
-            console.error(e);
-            loading.classList.add('d-none');
-            list.innerHTML = '<div class="col-12 text-center text-danger py-4">Đã xảy ra lỗi khi tải dữ liệu.</div>';
-            content.classList.remove('d-none');
-        }
-    }
-
     async function generateAiSeoDescriptionAdmin() {
         const nameInput = document.getElementById('prodInputName');
         const catSelect = document.getElementById('prodInputCategory');
@@ -6622,7 +6496,192 @@
             btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles me-1"></i> AI Viết mô tả chuẩn SEO';
         }
     }
+
+    async function openGeminiModal() {
+        const modalEl = document.getElementById('geminiConfigModal');
+        const modal = new bootstrap.Modal(modalEl);
+        modal.show();
+        await refreshGeminiStatus();
+    }
+
+    async function refreshGeminiStatus() {
+        try {
+            const resp = await fetch('/api/ai/admin/gemini/status');
+            if (resp.ok) {
+                const data = await resp.json();
+                const statusText = document.getElementById('geminiStatusText');
+                const modelBadge = document.getElementById('geminiModelBadge');
+                const keyInput = document.getElementById('geminiApiKeyInput');
+                const sideBadge = document.getElementById('geminiSidebarBadge');
+
+                if (data.configured) {
+                    statusText.innerHTML = '<span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1.5"><i class="fa-solid fa-circle-check me-1"></i>Đang Hoạt Động (Cloud)</span>';
+                    modelBadge.innerHTML = `<span class="badge bg-primary px-2.5 py-1 text-white">${data.detectedModel || 'gemini-1.5-flash'}</span>`;
+                    if (sideBadge) {
+                        sideBadge.textContent = data.detectedModel ? data.detectedModel.replace('gemini-', '') : 'Active';
+                        sideBadge.className = 'badge bg-success text-white rounded-pill px-2 py-1';
+                    }
+                    if (data.maskedApiKey && (!keyInput.value || keyInput.value.trim() === '')) {
+                        keyInput.placeholder = 'Đã lưu: ' + data.maskedApiKey;
+                    }
+                } else {
+                    statusText.innerHTML = '<span class="badge bg-secondary-subtle text-secondary border px-2.5 py-1.5"><i class="fa-solid fa-circle-pause me-1"></i>Chưa kích hoạt (Dùng Fallback)</span>';
+                    modelBadge.innerHTML = '<span class="badge bg-light text-dark border">Qwen2.5 / Java NLP</span>';
+                    if (sideBadge) {
+                        sideBadge.textContent = 'Fallback';
+                        sideBadge.className = 'badge bg-secondary-subtle text-secondary rounded-pill px-2 py-1';
+                    }
+                }
+            }
+        } catch (e) {
+            console.error('Error fetching Gemini status:', e);
+        }
+    }
+
+    async function saveGeminiApiKey() {
+        const keyInput = document.getElementById('geminiApiKeyInput');
+        const key = keyInput.value.trim();
+        const resultDiv = document.getElementById('geminiTestResult');
+        const btn = document.getElementById('btnSaveGemini');
+
+        if (!key) {
+            alert('Vui lòng dán Google Gemini API Key trước khi kiểm tra!');
+            keyInput.focus();
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> Đang xác thực & nhận diện Model...';
+        resultDiv.className = 'alert alert-info mb-3 rounded-3 py-2 px-3 small';
+        resultDiv.innerHTML = '<i class="fa-solid fa-arrows-rotate fa-spin me-1"></i> Đang kết nối tới Google Generative Language API...';
+        resultDiv.classList.remove('d-none');
+
+        try {
+            const resp = await fetch('/api/ai/admin/gemini/config', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ apiKey: key })
+            });
+            const data = await resp.json();
+            if (data.success) {
+                resultDiv.className = 'alert alert-success mb-3 rounded-3 py-2 px-3 small';
+                resultDiv.innerHTML = `<i class="fa-solid fa-circle-check me-1"></i> <strong>Thành công!</strong> ${data.message} (Model: <strong>${data.detectedModel}</strong>)`;
+                keyInput.value = '';
+                await refreshGeminiStatus();
+            } else {
+                resultDiv.className = 'alert alert-danger mb-3 rounded-3 py-2 px-3 small';
+                resultDiv.innerHTML = `<i class="fa-solid fa-triangle-exclamation me-1"></i> <strong>Lỗi:</strong> ${data.message}`;
+            }
+        } catch (e) {
+            resultDiv.className = 'alert alert-danger mb-3 rounded-3 py-2 px-3 small';
+            resultDiv.innerHTML = '<i class="fa-solid fa-triangle-exclamation me-1"></i> Đã xảy ra lỗi khi kết nối tới máy chủ.';
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-bolt me-1"></i> Kiểm Tra &amp; Tự Động Nhận Diện Model';
+        }
+    }
+
+    async function clearGeminiApiKey() {
+        if (!confirm('Bạn có chắc muốn xóa API Key Gemini và chuyển về chế độ Fallback không?')) return;
+        try {
+            await fetch('/api/ai/admin/gemini/config', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ apiKey: '' })
+            });
+            const keyInput = document.getElementById('geminiApiKeyInput');
+            keyInput.value = '';
+            keyInput.placeholder = 'Dán khóa API Key của bạn (bắt đầu bằng AIzaSy...)';
+            const resultDiv = document.getElementById('geminiTestResult');
+            resultDiv.className = 'alert alert-warning mb-3 rounded-3 py-2 px-3 small';
+            resultDiv.innerHTML = '<i class="fa-solid fa-circle-info me-1"></i> Đã xóa khóa API Gemini. Hệ thống sẽ tự động dùng Ollama hoặc Java NLP nội bộ.';
+            resultDiv.classList.remove('d-none');
+            await refreshGeminiStatus();
+        } catch (e) {
+            alert('Lỗi khi xóa khóa API.');
+        }
+    }
+
+    function toggleApiKeyVisibility() {
+        const input = document.getElementById('geminiApiKeyInput');
+        const eye = document.getElementById('eyeIcon');
+        if (input.type === 'password') {
+            input.type = 'text';
+            eye.className = 'fa-solid fa-eye-slash';
+        } else {
+            input.type = 'password';
+            eye.className = 'fa-solid fa-eye';
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        refreshGeminiStatus();
+    });
 </script>
+
+<!-- ============================================================== -->
+<!-- MODAL: CẤU HÌNH GOOGLE GEMINI API KEY & AUTO-DETECT MODEL     -->
+<!-- ============================================================== -->
+<div class="modal fade" id="geminiConfigModal" tabindex="-1" aria-labelledby="geminiConfigModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header text-white rounded-top-4 px-4 py-3" style="background: linear-gradient(135deg, #1e1b4b, #312e81, #4338ca) !important;">
+                <h5 class="modal-title fw-bold d-flex align-items-center gap-2 text-white" id="geminiConfigModalLabel">
+                    <i class="fa-solid fa-microchip text-info"></i>
+                    <span>Tích Hợp Google Gemini API &amp; Tự Động Nhận Diện Model</span>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4 bg-light">
+                <div class="card border-0 shadow-xs rounded-3 p-3 mb-3 bg-white">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-muted small fw-semibold">TRẠNG THÁI HIỆN TẠI:</div>
+                            <div class="fw-bold fs-6 mt-1" id="geminiStatusText">
+                                <span class="badge bg-secondary">Đang kiểm tra...</span>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="text-muted small fw-semibold">MODEL ĐANG HOẠT ĐỘNG:</div>
+                            <div class="fw-bold text-primary fs-6 mt-1" id="geminiModelBadge">
+                                <span class="badge bg-primary-subtle text-primary border px-2 py-1">gemini-1.5-flash</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-xs rounded-3 p-3 bg-white">
+                    <label class="form-label fw-bold text-dark mb-1">
+                        <i class="fa-solid fa-key text-warning me-1"></i> Google Gemini API Key:
+                    </label>
+                    <div class="input-group mb-2">
+                        <input type="password" id="geminiApiKeyInput" class="form-control" placeholder="Dán khóa API Key của bạn (bắt đầu bằng AIzaSy...)" autocomplete="off">
+                        <button class="btn btn-outline-secondary" type="button" onclick="toggleApiKeyVisibility()" id="btnToggleKey">
+                            <i class="fa-solid fa-eye" id="eyeIcon"></i>
+                        </button>
+                    </div>
+                    <div class="form-text text-muted mb-3">
+                        <i class="fa-solid fa-shield-halved text-success me-1"></i> Khóa API được lưu an toàn trong máy chủ. Hệ thống tự động gửi yêu cầu thăm dò tới Google AI Studio để chọn model tối ưu nhất (Gemini 2.0 Flash / 1.5 Flash).
+                    </div>
+
+                    <div id="geminiTestResult" class="d-none alert mb-3 rounded-3 py-2 px-3 small"></div>
+
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold" id="btnSaveGemini" onclick="saveGeminiApiKey()">
+                            <i class="fa-solid fa-bolt me-1"></i> Kiểm Tra &amp; Tự Động Nhận Diện Model
+                        </button>
+                        <button type="button" class="btn btn-outline-danger rounded-pill px-3 fw-semibold" onclick="clearGeminiApiKey()">
+                            <i class="fa-solid fa-trash me-1"></i> Xóa Khóa
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-white rounded-bottom-4 px-4 py-2 border-top">
+                <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 </body>
 </html>

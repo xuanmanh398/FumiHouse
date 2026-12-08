@@ -1,197 +1,75 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/main :: head('Quản Lý Sản Phẩm - Admin')}"></head>
-<body>
-    <div th:replace="~{layout/main :: navbar}"></div>
-    <div th:replace="~{layout/main :: alerts}"></div>
-
-    <div class="container main-content mt-4">
-        <!-- Admin Header & Fixed Complete Navigation -->
-        <div th:replace="~{admin/common :: adminHeader('products')}"></div>
-
-
-        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
-            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-                <h4 class="fw-bold mb-0"><i class="fa-solid fa-boxes-stacked me-2 text-primary"></i>Danh Sách Sản Phẩm Hệ Thống (<span th:text="${products.size()}">0</span>)</h4>
-                <button type="button" class="btn btn-warning rounded-pill px-3 fw-semibold shadow-xs" onclick="openSmartComboModal()" style="background-color: #ea580c !important; border: none; color: white;">
-                    <i class="fa-solid fa-wand-magic-sparkles me-1"></i> AI Gợi Ý Gói Combo (Apriori)
-                </button>
-            </div>
-
-            <div class="table-responsive">
-                <table class="table align-middle table-hover">
-                    <thead class="table-light">
-                        <tr>
-                            <th>ID</th>
-                            <th>Ảnh</th>
-                            <th>Tên Sản Phẩm</th>
-                            <th>Danh Mục</th>
-                            <th>Shop / Seller</th>
-                            <th>Giá Bán</th>
-                            <th>Tồn Kho</th>
-                            <th>Trạng Thái</th>
-                            <th class="text-end">Thao Tác</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="p : ${products}">
-                            <td th:text="${p.id}">1</td>
-                            <td>
-                                <img th:src="${p.imageUrl}" class="rounded border p-1" style="width: 48px; height: 48px; object-fit: cover;" alt="Prod">
-                            </td>
-                            <td class="fw-bold">
-                                <a th:href="@{/products/{id}(id=${p.id})}" class="text-decoration-none text-slate-900" th:text="${p.name}">Product Name</a>
-                            </td>
-                            <td><span class="badge bg-light text-dark border" th:text="${p.category.name}">Category</span></td>
-                            <td th:text="${p.shop.name}">Shop Name</td>
-                            <td class="fw-bold text-primary" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</td>
-                            <td th:text="${p.stockQuantity}">10</td>
-                            <td>
-                                <span class="badge"
-                                      th:classappend="${p.status.name() == 'ACTIVE' ? 'bg-success' : (p.status.name() == 'REJECTED' ? 'bg-danger' : 'bg-warning text-dark')}"
-                                      th:text="${p.status}">ACTIVE</span>
-                            </td>
-                            <td class="text-end">
-                                <div th:if="${p.status.name() == 'PENDING'}" class="d-flex gap-1 justify-content-end">
-                                    <form th:action="@{/admin/products/approve/{id}(id=${p.id})}" method="post">
-                                        <button type="submit" class="btn btn-sm btn-success rounded-pill px-3"><i class="fa-solid fa-check me-1"></i>Duyệt</button>
-                                    </form>
-                                    <form th:action="@{/admin/products/reject/{id}(id=${p.id})}" method="post">
-                                        <button type="submit" class="btn btn-sm btn-danger rounded-pill px-3"><i class="fa-solid fa-xmark me-1"></i>Từ chối</button>
-                                    </form>
-                                </div>
-                                <div th:if="${p.status.name() != 'PENDING'}">
-                                    <a th:href="@{/products/{id}(id=${p.id})}" class="btn btn-sm btn-outline-primary rounded-pill px-3"><i class="fa-solid fa-eye me-1"></i>Xem</a>
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-        </div>
-    </div>
-
-    <div th:replace="~{layout/main :: footer}"></div>
-
-    <!-- Modal AI Gợi Ý Gói Combo -->
-    <div class="modal fade" id="smartComboModal" tabindex="-1" aria-labelledby="smartComboModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-            <div class="modal-content border-0 shadow-lg rounded-4">
-                <div class="modal-header bg-slate-900 text-white rounded-top-4 px-4 py-3">
-                    <h5 class="modal-title fw-bold d-flex align-items-center gap-2" id="smartComboModalLabel">
-                        <i class="fa-solid fa-wand-magic-sparkles text-warning"></i>
-                        <span>AI Tự Động Khám Phá &amp; Đề Xuất Gói Combo Bán Kèm (Apriori)</span>
-                    </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body p-4 bg-light">
-                    <div class="alert alert-info border-0 rounded-3 mb-3 d-flex align-items-center gap-3">
-                        <i class="fa-solid fa-brain fs-3 text-info"></i>
-                        <div class="small">
-                            <strong>Cơ chế hoạt động:</strong> Thuật toán Apriori quét toàn bộ lịch sử đơn hàng của hệ thống để phát hiện các mẫu hành vi mua hàng cùng nhau (Market Basket Analysis), tự động tính toán tổng giá mua lẻ, tỷ lệ chiết khấu combo (10% - 15%) và điểm tin cậy thống kê (Confidence Score).
-                        </div>
-                    </div>
-                    
-                    <div id="smartComboLoading" class="text-center py-5">
-                        <div class="spinner-border text-warning" role="status"></div>
-                        <div class="mt-2 text-muted fw-semibold">Đang chạy thuật toán khai phá giỏ hàng Apriori...</div>
-                    </div>
-
-                    <div id="smartComboContent" class="d-none">
-                        <div id="smartComboList" class="row g-3">
-                            <!-- Render dynamic cards -->
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer bg-white rounded-bottom-4 px-4 py-2 border-top">
-                    <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Đóng</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        async function openSmartComboModal() {
-            const modalEl = document.getElementById('smartComboModal');
-            const modal = new bootstrap.Modal(modalEl);
-            modal.show();
-
-            const loading = document.getElementById('smartComboLoading');
-            const content = document.getElementById('smartComboContent');
-            const list = document.getElementById('smartComboList');
-
-            loading.classList.remove('d-none');
-            content.classList.add('d-none');
-            list.innerHTML = '';
-
-            try {
-                const resp = await fetch('/api/ai/admin/smart-combos');
-                if (resp.ok) {
-                    const combos = await resp.json();
-                    loading.classList.add('d-none');
-                    content.classList.remove('d-none');
-
-                    if (!combos || combos.length === 0) {
-                        list.innerHTML = '<div class="col-12 text-center text-muted py-4">Chưa phát hiện đủ dữ liệu đơn hàng liên kết để tạo combo. Hệ thống đang tự động tích lũy thêm dữ liệu!</div>';
-                        return;
-                    }
-
-                    combos.forEach(c => {
-                        const col = document.createElement('div');
-                        col.className = 'col-md-6';
-                        
-                        let itemsHtml = '';
-                        c.items.forEach(it => {
-                            itemsHtml += `
-                                <div class="d-flex align-items-center gap-2 p-2 bg-white rounded border mb-2">
-                                    <img src="${it.imageUrl || 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=100'}" style="width: 45px; height: 45px; object-fit: cover;" class="rounded border">
-                                    <div class="flex-grow-1 overflow-hidden">
-                                        <div class="small fw-bold text-truncate">${it.name}</div>
-                                        <div class="small text-muted">${it.priceFormatted}</div>
-                                    </div>
-                                </div>
-                            `;
-                        });
-
-                        col.innerHTML = `
-                            <div class="card h-100 border-0 shadow-sm rounded-4 p-3 bg-white border-top border-4 border-warning">
-                                <div class="d-flex justify-content-between align-items-start mb-2">
-                                    <div>
-                                        <span class="badge bg-warning-subtle text-warning-emphasis fw-bold rounded-pill mb-1">
-                                            <i class="fa-solid fa-chart-line me-1"></i>Độ tin cậy: ${(c.confidence * 100).toFixed(0)}%
-                                        </span>
-                                        <h6 class="fw-bold text-dark mb-0">${c.suggestedComboName}</h6>
-                                    </div>
-                                    <span class="badge bg-danger rounded-pill px-2 py-1">Giảm ${(c.discountPercent * 100).toFixed(0)}%</span>
-                                </div>
-                                <div class="my-2">${itemsHtml}</div>
-                                <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <small class="text-muted text-decoration-line-through">${c.totalOriginalPriceFormatted}</small>
-                                        <div class="fw-bold text-primary fs-6">${c.comboPriceFormatted}</div>
-                                    </div>
-                                    <button class="btn btn-sm btn-outline-success rounded-pill px-3" onclick="alert('Đã ghi nhận gói combo gợi ý thành công!')">
-                                        <i class="fa-solid fa-check me-1"></i>Áp Dụng Gói
-                                    </button>
-                                </div>
-                            </div>
-                        `;
-                        list.appendChild(col);
-                    });
-                } else {
-                    loading.classList.add('d-none');
-                    list.innerHTML = '<div class="col-12 text-center text-danger py-4">Lỗi khi gọi API AI Combos.</div>';
-                    content.classList.remove('d-none');
-                }
-            } catch (e) {
-                console.error(e);
-                loading.classList.add('d-none');
-                list.innerHTML = '<div class="col-12 text-center text-danger py-4">Đã xảy ra lỗi khi tải dữ liệu.</div>';
-                content.classList.remove('d-none');
-            }
-        }
-    </script>
-
-</body>
-</html>
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Quản Lý Sản Phẩm - Admin')}"></head>
+<body>
+    <div th:replace="~{layout/main :: navbar}"></div>
+    <div th:replace="~{layout/main :: alerts}"></div>
+
+    <div class="container main-content mt-4">
+        <!-- Admin Header & Fixed Complete Navigation -->
+        <div th:replace="~{admin/common :: adminHeader('products')}"></div>
+
+
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                <h4 class="fw-bold mb-0"><i class="fa-solid fa-boxes-stacked me-2 text-primary"></i>Danh Sách Sản Phẩm Hệ Thống (<span th:text="${products.size()}">0</span>)</h4>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Ảnh</th>
+                            <th>Tên Sản Phẩm</th>
+                            <th>Danh Mục</th>
+                            <th>Shop / Seller</th>
+                            <th>Giá Bán</th>
+                            <th>Tồn Kho</th>
+                            <th>Trạng Thái</th>
+                            <th class="text-end">Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="p : ${products}">
+                            <td th:text="${p.id}">1</td>
+                            <td>
+                                <img th:src="${p.imageUrl}" class="rounded border p-1" style="width: 48px; height: 48px; object-fit: cover;" alt="Prod">
+                            </td>
+                            <td class="fw-bold">
+                                <a th:href="@{/products/{id}(id=${p.id})}" class="text-decoration-none text-slate-900" th:text="${p.name}">Product Name</a>
+                            </td>
+                            <td><span class="badge bg-light text-dark border" th:text="${p.category.name}">Category</span></td>
+                            <td th:text="${p.shop.name}">Shop Name</td>
+                            <td class="fw-bold text-primary" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</td>
+                            <td th:text="${p.stockQuantity}">10</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${p.status.name() == 'ACTIVE' ? 'bg-success' : (p.status.name() == 'REJECTED' ? 'bg-danger' : 'bg-warning text-dark')}"
+                                      th:text="${p.status}">ACTIVE</span>
+                            </td>
+                            <td class="text-end">
+                                <div th:if="${p.status.name() == 'PENDING'}" class="d-flex gap-1 justify-content-end">
+                                    <form th:action="@{/admin/products/approve/{id}(id=${p.id})}" method="post">
+                                        <button type="submit" class="btn btn-sm btn-success rounded-pill px-3"><i class="fa-solid fa-check me-1"></i>Duyệt</button>
+                                    </form>
+                                    <form th:action="@{/admin/products/reject/{id}(id=${p.id})}" method="post">
+                                        <button type="submit" class="btn btn-sm btn-danger rounded-pill px-3"><i class="fa-solid fa-xmark me-1"></i>Từ chối</button>
+                                    </form>
+                                </div>
+                                <div th:if="${p.status.name() != 'PENDING'}">
+                                    <a th:href="@{/products/{id}(id=${p.id})}" class="btn btn-sm btn-outline-primary rounded-pill px-3"><i class="fa-solid fa-eye me-1"></i>Xem</a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <div th:replace="~{layout/main :: footer}"></div>
+
+</body>
+</html>

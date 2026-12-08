@@ -290,15 +290,16 @@
                     <div class="row g-3">
                         <div class="col-6 col-md-3" th:each="p : ${categoryProductsMap.get(cat.id)}">
                             <div class="card h-100 border rounded-4 overflow-hidden shadow-xs bg-white" style="border-color: #e7e5e4 !important;">
-                                <a th:href="@{'/products/' + ${p.id}}" class="position-relative d-block overflow-hidden text-decoration-none" style="background-color: #f5f5f4; height: 185px; cursor: pointer;">
+                                <a th:href="@{'/products/' + ${p.id}}" class="position-relative d-block overflow-hidden text-decoration-none" style="background-color: #ffffff; height: 185px; cursor: pointer;">
                                     <span class="position-absolute top-0 start-0 m-2 px-2 py-1 fw-bold text-white rounded-2" style="background-color: #1c1917; font-size: 10px; z-index: 2;">CHÍNH HÃNG</span>
                                     <span class="position-absolute top-0 end-0 m-2 px-2 py-1 fw-bold text-white rounded-2" style="background-color: #dc2626; font-size: 10px; z-index: 2;">-30%</span>
-                                    <img th:src="${p.imageUrl}" class="w-100 h-100" style="object-fit: cover; transition: transform 0.25s ease;" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'" th:alt="${p.name}">
+                                    <img th:src="${p.imageUrl}" class="w-100 h-100" style="object-fit: contain; padding: 8px; transition: transform 0.25s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'" th:alt="${p.name}">
                                 </a>
                                 <div class="p-3 d-flex flex-column flex-grow-1">
                                     <div class="mb-2">
-                                        <span class="badge rounded-pill px-2 py-1 fw-semibold d-inline-flex align-items-center gap-1" style="background-color: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; font-size: 10.5px;">
-                                            <i class="fa-solid fa-store"></i> <span th:text="${p.shop.name}">FurniHome Cầu Giấy</span>
+                                        <span class="badge rounded-pill px-2.5 py-1 fw-semibold d-inline-flex align-items-center gap-1 text-truncate" style="max-width: 100%; background-color: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; font-size: 11px;">
+                                            <i class="fa-solid fa-store flex-shrink-0" style="font-size: 10px;"></i>
+                                            <span class="text-truncate" th:text="${p.shop != null ? p.shop.name : 'FurniHome Flagship Store'}">FurniHome Flagship Store</span>
                                         </span>
                                     </div>
                                     <a th:href="@{'/products/' + ${p.id}}" class="fw-bold text-stone-900 text-decoration-none d-block mb-2" style="font-size: 13px; height: 40px; line-height: 20px; overflow: hidden;" th:title="${p.name}" th:text="${p.name}">
